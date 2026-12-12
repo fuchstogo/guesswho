@@ -44,12 +44,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,canvas:focus-visible{o
 h1{flex:none;margin:0;font-size:clamp(48px,9vw,120px);font-weight:800;line-height:.9;letter-spacing:-.03em;text-transform:uppercase;color:var(--or)}
 .intro{flex:0 1 380px;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
 .intro p{margin:0;font-size:19px;line-height:1.6;color:#333}
+.model{display:flex;flex-direction:column;gap:2px;width:100%;padding:12px 16px;border:1px solid #111;text-decoration:none;color:#111;font-size:14px;line-height:1.4}
+.model span{color:var(--mu)}.model b{font-size:17px;font-weight:600}
+.model:hover{background:#ffe9f3;border-color:var(--or);color:#111}
 .logo{flex:none;width:clamp(110px,17vw,210px);height:auto;display:block;transform:rotate(-6deg);filter:drop-shadow(0 12px 18px rgba(0,0,0,.18))}
 @media (max-width:640px){.sep{display:none}.brand-line{flex-direction:column;align-items:flex-start;gap:2px}}
 </style>
 <div class="top">
   <span class="brand-line"><span class="brand">Wer isch's?</span><span class="sep" aria-hidden="true">|</span><span>Bilder für Guess Who Travel Edition</span></span>
-  <a href="https://www.printables.com/model/1726560-guess-who-customizable-travel-edition" target="_blank" rel="noopener">Zum Modell ↗</a>
+  <a href="https://www.printables.com/model/1726560-guess-who-customizable-travel-edition" target="_blank" rel="noopener">Modell auf Printables ↗</a>
 </div>
 <header class="hero">
   <div class="ht">
@@ -58,6 +61,7 @@ h1{flex:none;margin:0;font-size:clamp(48px,9vw,120px);font-weight:800;line-heigh
   </div>
   <div class="intro">
     <p>Lade Fotos hoch, schneide jedes Bild auf 24 × 28 mm zu und drucke fertige Bogen zum Ausschneiden. Für ein ganzes Spiel braucht es 24 Bilder, jedes dreimal.</p>
+    <a class="model" href="https://www.printables.com/model/1726560-guess-who-customizable-travel-edition" target="_blank" rel="noopener"><span>Zum 3D-Modell</span><b>Guess Who Customizable Travel Edition</b><span>von spooky.engineering auf Printables ↗</span></a>
   </div>
 </header>
 
@@ -124,7 +128,7 @@ select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #
         <label class="sel">Höhe in mm<input type="number" id="h" min="10" max="120" step="0.5" inputmode="decimal"></label>
       </div>
       <div class="row"><button class="btn ghost" type="button" id="swap">Hoch- und Querformat tauschen</button><button class="link" type="button" id="resetSize">Zurück auf 24 × 28 mm</button></div>
-      <p class="muted">Für das Modell auf Printables: 24 mm breit und 28 mm hoch.</p>
+      <p class="muted">Für das <a href="https://www.printables.com/model/1726560-guess-who-customizable-travel-edition" target="_blank" rel="noopener">Modell auf Printables</a>: 24 mm breit und 28 mm hoch.</p>
     </section>
 
     <section class="step">
@@ -205,6 +209,7 @@ select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #
 </main>
 
 <style>
+footer a{color:var(--mu)}footer a:hover{color:var(--or)}
 footer{border-top:1px solid #111;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:14px;color:var(--mu)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;font-size:15px;max-width:calc(100% - 32px);z-index:30}
 .ov{position:fixed;inset:0;background:rgba(17,17,17,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -219,7 +224,7 @@ footer{border-top:1px solid #111;padding-top:20px;display:flex;flex-wrap:wrap;ju
 .zoom{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mu)}
 .zoom input{flex:1;accent-color:var(--or);height:44px}
 </style>
-<footer><span>Wer isch's? Bilder für Guess Who Travel Edition.</span><span>Alles läuft im Browser. Deine Bilder bleiben auf deinem Gerät.</span></footer>
+<footer><span>Wer isch's? Bilder für <a href="https://www.printables.com/model/1726560-guess-who-customizable-travel-edition" target="_blank" rel="noopener">Guess Who Travel Edition auf Printables</a>.</span><span>Alles läuft im Browser. Deine Bilder bleiben auf deinem Gerät.</span></footer>
 </div>
 
 <div class="ov" id="ov" hidden>
