@@ -87,6 +87,9 @@ h1{flex:none;margin:0;font-size:clamp(48px,9vw,120px);font-weight:800;line-heigh
 .step h2{margin:0;font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1}
 .drop{border:1px dashed #111;padding:22px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-size:15px;color:#333;transition:background .15s}
 .drop.over{background:#ffe9f3;border-color:var(--or)}
+.rules{border:1px solid var(--ln);padding:0 16px;font-size:14px;line-height:1.5;color:#333}
+.rules summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:#111}
+.rules ul{margin:0 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .muted{color:var(--mu);font-size:14px;line-height:1.5;margin:0}
 .link{min-height:36px;background:none;border:none;padding:0;cursor:pointer;font:400 14px 'Inter Tight',sans-serif;color:var(--mu);text-decoration:underline;text-underline-offset:4px}
@@ -117,6 +120,19 @@ select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #
         <button class="btn" type="button" id="pick">Bilder wählen</button>
         <input type="file" id="file" accept="image/*" multiple hidden>
       </div>
+      <details class="rules" open>
+        <summary>Welche Bilder eignen sich?</summary>
+        <ul>
+          <li><b>Auflösung:</b> ideal 600 × 700 Pixel oder mehr, dann bleibt Platz zum Zoomen. Mindestens etwa 300 × 350 Pixel im Ausschnitt für 300 dpi. Unter etwa 150 × 170 Pixel markiert die App das Bild als «unscharf».</li>
+          <li><b>Handyfotos</b> reichen immer. Grosse Fotos verkleinert die App automatisch.</li>
+          <li><b>Format:</b> Hochformat, ungefähr 6 : 7. So muss wenig weggeschnitten werden.</li>
+          <li><b>Ausschnitt:</b> Kopf und Schultern. Das Gesicht füllt etwa zwei Drittel der Höhe.</li>
+          <li><b>Hintergrund:</b> ruhig und einfarbig. Eine eigene Farbe pro Person hilft beim Spielen.</li>
+          <li><b>Licht:</b> gleichmässiges Tageslicht, kein Gegenlicht. Dunkle Fotos werden im Druck noch dunkler.</li>
+          <li><b>Merkmale:</b> Brille, Hut, Haarfarbe oder Bart gut sichtbar. Das macht die Ja-Nein-Fragen spannend.</li>
+          <li><b>Datei:</b> JPG oder PNG.</li>
+        </ul>
+      </details>
       <div class="row"><span class="muted" id="count"></span><button class="link" type="button" id="clear" hidden>Alle entfernen</button></div>
     </section>
 
