@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer isch's?</title>
+<meta name="claude:search" content="Wer isch's? erstellt Bildvorlagen für ein selbst gedrucktes Guess-Who- oder Wer-ist-es-Spiel in der Reiseversion. Man lädt eigene Fotos hoch, schneidet jedes Bild auf 24 × 28 mm zu, ergänzt auf Wunsch Namen und erhält Druckbogen mit Schnittlinien als PDF, als JPG für den Fotoservice oder als Schnittvorlage (SVG). Gestaltet wie ein Werkstattblatt in Weiss, Schwarz und Pink.">
+<meta name="robots" content="noai, noimageai">
+<meta name="description" content="Eigene Bilder für Guess Who Travel Edition zuschneiden und als Druckbogen ausgeben.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%221%22 y=%225%22 width=%2230%22 height=%2222%22 rx=%224%22 fill=%22%23ff2e88%22/%3E%3Crect x=%225%22 y=%229%22 width=%2210%22 height=%228%22 fill=%22%23fff%22/%3E%3Crect x=%2217%22 y=%229%22 width=%2210%22 height=%228%22 fill=%22%23fff%22/%3E%3Crect x=%225%22 y=%2219%22 width=%2210%22 height=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<style>
+/* Layout und Farben wie Suuche!: Weiss, Schwarz, Pink #ff2e88, Hover #b0105c; Inter Tight
+   PICTURE: die zugeschnittenen Bilder und die Druckbogen, live aus den eigenen Fotos */
+@font-face{font-family:'Inter Tight';font-weight:300;font-display:swap;src:url(fonts/inter-tight-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:400;font-display:swap;src:url(fonts/inter-tight-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:600;font-display:swap;src:url(fonts/inter-tight-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:800;font-display:swap;src:url(fonts/inter-tight-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:light;--or:#ff2e88;--hv:#b0105c;--ln:#d9d7d2;--mu:#555}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:#111;font-family:'Inter Tight',system-ui,sans-serif;overflow-x:clip}
+a{color:#111}a:hover{color:var(--hv)}
+.wrap{max-width:1240px;margin:0 auto;padding:40px 40px 96px;display:flex;flex-direction:column;gap:56px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;font:600 15px 'Inter Tight',sans-serif;cursor:pointer;text-decoration:none;border:1px solid #111;background:#111;color:#fff}
+.btn:hover{background:var(--hv);border-color:var(--hv);color:#fff}
+.btn.ghost{background:#fff;color:#111}.btn.ghost:hover{background:#111;color:#fff;border-color:#111}
+.btn:disabled{opacity:.5;cursor:wait}
+button:focus-visible,a:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--hv);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:640px){.wrap{padding:24px 20px 64px;gap:40px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:14px;border-bottom:1px solid #111;padding-bottom:16px;margin-bottom:-16px}
+.brand-line{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:var(--mu)}
+.brand{font-weight:600;color:#111;white-space:nowrap}
+.sep{color:#bbb}
+.top a{color:var(--mu);text-decoration:none;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;margin:-12px 0}
+.top a:hover{color:var(--or)}
+.hero{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-end;justify-content:space-between}
+.ht{flex:1 1 auto;display:flex;align-items:center;gap:clamp(20px,4vw,48px)}
+h1{flex:none;margin:0;font-size:clamp(48px,9vw,120px);font-weight:800;line-height:.9;letter-spacing:-.03em;text-transform:uppercase;color:var(--or)}
+.intro{flex:0 1 380px;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.intro p{margin:0;font-size:19px;line-height:1.6;color:#333}
+.logo{flex:none;width:clamp(110px,17vw,210px);height:auto;display:block;transform:rotate(-6deg);filter:drop-shadow(0 12px 18px rgba(0,0,0,.18))}
+@media (max-width:640px){.sep{display:none}.brand-line{flex-direction:column;align-items:flex-start;gap:2px}}
+</style>
+<div class="top">
+  <span class="brand-line"><span class="brand">Wer isch's?</span><span class="sep" aria-hidden="true">|</span><span>Bilder für Guess Who Travel Edition</span></span>
+  <a href="https://www.printables.com/model/1726560-guess-who-customizable-travel-edition" target="_blank" rel="noopener">Zum Modell ↗</a>
+</div>
+<header class="hero">
+  <div class="ht">
+    <h1>Wer<br>isch's?</h1>
+    <svg class="logo" viewBox="0 0 292 186" aria-hidden="true"><defs><clipPath id="s0"><rect x="24" y="22" width="52" height="62" rx="3"/></clipPath><clipPath id="s1"><rect x="88" y="22" width="52" height="62" rx="3"/></clipPath><clipPath id="s3"><rect x="216" y="22" width="52" height="62" rx="3"/></clipPath><clipPath id="s4"><rect x="24" y="98" width="52" height="62" rx="3"/></clipPath><clipPath id="s6"><rect x="152" y="98" width="52" height="62" rx="3"/></clipPath><clipPath id="s7"><rect x="216" y="98" width="52" height="62" rx="3"/></clipPath></defs><rect width="292" height="186" rx="22" fill="#ff2e88"/><g clip-path="url(#s0)"><rect x="24" y="22" width="52" height="62" fill="#ffd6e7"/><ellipse cx="50.0" cy="90" rx="22" ry="16" fill="#111"/><circle cx="50.0" cy="51" r="16" fill="#5b3a29"/><circle cx="50.0" cy="55" r="13" fill="#ffcf9e"/><path d="M36.0 51a14 14 0 0 1 28 0c-6-5-22-5-28 0z" fill="#5b3a29"/><circle cx="45.0" cy="55" r="1.8" fill="#111"/><circle cx="55.0" cy="55" r="1.8" fill="#111"/><path d="M46.0 61q4 3 8 0" stroke="#111" stroke-width="1.5" fill="none" stroke-linecap="round"/></g><g clip-path="url(#s1)"><rect x="88" y="22" width="52" height="62" fill="#ffe8b3"/><ellipse cx="114.0" cy="90" rx="22" ry="16" fill="#ff2e88"/><circle cx="114.0" cy="51" r="16" fill="#2b2b2b"/><circle cx="114.0" cy="55" r="13" fill="#ffcf9e"/><path d="M100.0 51a14 14 0 0 1 28 0c-6-5-22-5-28 0z" fill="#2b2b2b"/><circle cx="109.0" cy="55" r="1.8" fill="#111"/><circle cx="119.0" cy="55" r="1.8" fill="#111"/><path d="M110.0 61q4 3 8 0" stroke="#111" stroke-width="1.5" fill="none" stroke-linecap="round"/></g><rect x="152" y="22" width="52" height="62" rx="3" fill="#d81b6f"/><rect x="152" y="80" width="52" height="16" rx="3" fill="#b0105c"/><g clip-path="url(#s3)"><rect x="216" y="22" width="52" height="62" fill="#cfe3ff"/><ellipse cx="242.0" cy="90" rx="22" ry="16" fill="#3b5bdb"/><circle cx="242.0" cy="51" r="16" fill="#a0522d"/><circle cx="242.0" cy="55" r="13" fill="#ffcf9e"/><path d="M228.0 51a14 14 0 0 1 28 0c-6-5-22-5-28 0z" fill="#a0522d"/><circle cx="237.0" cy="55" r="1.8" fill="#111"/><circle cx="247.0" cy="55" r="1.8" fill="#111"/><path d="M238.0 61q4 3 8 0" stroke="#111" stroke-width="1.5" fill="none" stroke-linecap="round"/></g><g clip-path="url(#s4)"><rect x="24" y="98" width="52" height="62" fill="#e6d9ff"/><ellipse cx="50.0" cy="166" rx="22" ry="16" fill="#111"/><circle cx="50.0" cy="127" r="16" fill="#d9d9d9"/><circle cx="50.0" cy="131" r="13" fill="#ffcf9e"/><path d="M36.0 127a14 14 0 0 1 28 0c-6-5-22-5-28 0z" fill="#d9d9d9"/><circle cx="45.0" cy="131" r="1.8" fill="#111"/><circle cx="55.0" cy="131" r="1.8" fill="#111"/><path d="M46.0 137q4 3 8 0" stroke="#111" stroke-width="1.5" fill="none" stroke-linecap="round"/></g><rect x="88" y="98" width="52" height="62" rx="3" fill="#d81b6f"/><rect x="88" y="156" width="52" height="16" rx="3" fill="#b0105c"/><g clip-path="url(#s6)"><rect x="152" y="98" width="52" height="62" fill="#ffe8b3"/><ellipse cx="178.0" cy="166" rx="22" ry="16" fill="#111"/><circle cx="178.0" cy="127" r="16" fill="#c0392b"/><circle cx="178.0" cy="131" r="13" fill="#ffcf9e"/><path d="M164.0 127a14 14 0 0 1 28 0c-6-5-22-5-28 0z" fill="#c0392b"/><circle cx="173.0" cy="131" r="1.8" fill="#111"/><circle cx="183.0" cy="131" r="1.8" fill="#111"/><path d="M174.0 137q4 3 8 0" stroke="#111" stroke-width="1.5" fill="none" stroke-linecap="round"/></g><g clip-path="url(#s7)"><rect x="216" y="98" width="52" height="62" fill="#cfe3ff"/><ellipse cx="242.0" cy="166" rx="22" ry="16" fill="#ff2e88"/><circle cx="242.0" cy="127" r="16" fill="#2b2b2b"/><circle cx="242.0" cy="131" r="13" fill="#ffcf9e"/><path d="M228.0 127a14 14 0 0 1 28 0c-6-5-22-5-28 0z" fill="#2b2b2b"/><circle cx="237.0" cy="131" r="1.8" fill="#111"/><circle cx="247.0" cy="131" r="1.8" fill="#111"/><path d="M238.0 137q4 3 8 0" stroke="#111" stroke-width="1.5" fill="none" stroke-linecap="round"/></g></svg>
+  </div>
+  <div class="intro">
+    <p>Lade Fotos hoch, schneide jedes Bild auf 24 × 28 mm zu und drucke fertige Bogen zum Ausschneiden. Für ein ganzes Spiel braucht es 24 Bilder, jedes dreimal.</p>
+  </div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px;border-top:1px solid #111;border-bottom:1px solid #e3e3e3;padding:8px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px 28px}
+.tabs button{min-height:44px;padding:0;background:none;border:none;cursor:pointer;font:400 15px 'Inter Tight',sans-serif;color:var(--mu)}
+.tabs button[aria-pressed="true"]{color:#111;font-weight:600;text-decoration:underline;text-underline-offset:6px}
+</style>
+<div class="bar">
+  <nav class="tabs" aria-label="Ansicht">
+    <button type="button" id="tabImg" aria-pressed="true">Bilder zuschneiden</button>
+    <button type="button" id="tabSheet" aria-pressed="false">Druckbogen</button>
+  </nav>
+</div>
+
+<style>
+.make{display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start}
+.panel{flex:1 1 340px;display:flex;flex-direction:column;gap:40px}
+.step{display:flex;flex-direction:column;gap:16px;border-top:1px solid #111;padding-top:20px}
+.step-h{display:flex;align-items:baseline;gap:14px}
+.step-n{font-size:32px;font-weight:300;line-height:1;color:var(--or)}
+.step h2{margin:0;font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1}
+.drop{border:1px dashed #111;padding:22px 18px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-size:15px;color:#333;transition:background .15s}
+.drop.over{background:#ffe9f3;border-color:var(--or)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.muted{color:var(--mu);font-size:14px;line-height:1.5;margin:0}
+.link{min-height:36px;background:none;border:none;padding:0;cursor:pointer;font:400 14px 'Inter Tight',sans-serif;color:var(--mu);text-decoration:underline;text-underline-offset:4px}
+.link:hover{color:var(--hv)}
+.info{font-size:15px;line-height:1.5;margin:0;padding-left:12px;border-left:3px solid var(--or)}
+.info.ok{border-color:#2b8a3e}
+.seg{display:flex}
+.seg button{flex:1;min-height:44px;border:1px solid #111;background:#fff;font:600 15px 'Inter Tight',sans-serif;cursor:pointer;color:#111;padding:0 10px}
+.seg button+button{border-left:0}
+.seg button[aria-pressed="true"]{background:#111;color:#fff}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#111}
+input[type=text],input[type=number]{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #111;padding:0 10px;color:#111;border-radius:0;background:#fff;width:100%}
+input:focus-visible{outline:2px solid var(--hv);outline-offset:2px}
+label.sel{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mu)}
+select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #111;background:#fff;padding:0 10px;color:#111;border-radius:0}
+.dims{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end}
+.dims .x{min-height:44px;display:flex;align-items:center;font-size:20px;color:var(--mu)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="make">
+  <div class="panel">
+    <section class="step">
+      <div class="step-h"><span class="step-n">1</span><h2>Bilder</h2></div>
+      <div class="drop" id="drop">
+        <span>Fotos hierher ziehen oder auswählen. Jedes Bild wird automatisch mittig zugeschnitten. Antippen, um den Ausschnitt anzupassen.</span>
+        <button class="btn" type="button" id="pick">Bilder wählen</button>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+      </div>
+      <div class="row"><span class="muted" id="count"></span><button class="link" type="button" id="clear" hidden>Alle entfernen</button></div>
+    </section>
+
+    <section class="step">
+      <div class="step-h"><span class="step-n">2</span><h2>Grösse</h2></div>
+      <div class="dims">
+        <label class="sel">Breite in mm<input type="number" id="w" min="10" max="120" step="0.5" inputmode="decimal"></label>
+        <span class="x" aria-hidden="true">×</span>
+        <label class="sel">Höhe in mm<input type="number" id="h" min="10" max="120" step="0.5" inputmode="decimal"></label>
+      </div>
+      <div class="row"><button class="btn ghost" type="button" id="swap">Hoch- und Querformat tauschen</button><button class="link" type="button" id="resetSize">Zurück auf 24 × 28 mm</button></div>
+      <p class="muted">Für das Modell auf Printables: 24 mm breit und 28 mm hoch.</p>
+    </section>
+
+    <section class="step">
+      <div class="step-h"><span class="step-n">3</span><h2>Sets</h2></div>
+      <div class="two">
+        <label class="sel">Jedes Bild drucken
+          <select id="copies"><option value="1">1-mal</option><option value="2">2-mal</option><option value="3">3-mal (ganzes Spiel)</option><option value="4">4-mal</option></select>
+        </label>
+        <label class="sel">Reihenfolge
+          <select id="order"><option value="set">Set nach Set</option><option value="pair">Gleiche Bilder nebeneinander</option></select>
+        </label>
+      </div>
+      <label class="chk"><input type="checkbox" id="names"> Namen unten ins Bild drucken</label>
+      <p class="info" id="setInfo"></p>
+    </section>
+
+    <section class="step">
+      <div class="step-h"><span class="step-n">4</span><h2>Drucken</h2></div>
+      <label class="sel">Papier
+        <select id="fmt"><option value="a4">A4 auf dem eigenen Drucker</option><option value="foto">Fotoabzug 10 × 15 cm (Fotoservice)</option></select>
+      </label>
+      <p class="muted" id="fmtHint"></p>
+      <div class="two">
+        <label class="sel">Schnitthilfe
+          <select id="cut"><option value="lines">Linien um jedes Bild</option><option value="marks">Marken am Rand</option><option value="none">Keine</option></select>
+        </label>
+        <label class="sel">Abstand zwischen den Bildern
+          <select id="gap"><option value="0">0 mm</option><option value="1">1 mm</option><option value="2">2 mm</option><option value="3">3 mm</option><option value="4">4 mm</option></select>
+        </label>
+      </div>
+      <p class="muted" id="cutHint"></p>
+      <p class="info" id="sheetInfo"></p>
+      <div class="row">
+        <button class="btn" type="button" id="pdfBtn">PDF erstellen</button>
+        <button class="btn ghost" type="button" id="zipBtn">JPG für Fotoservice</button>
+        <button class="btn ghost" type="button" id="svgBtn">Schnittvorlage (SVG)</button>
+      </div>
+      <p class="muted">Schnittvorlage für Laser oder Schneideplotter: Rot schneiden, Blau nur zum Ausrichten.</p>
+    </section>
+
+    <section class="step">
+      <div class="step-h"><span class="step-n">5</span><h2>Projekt</h2></div>
+      <p class="muted">Speichere Bilder, Ausschnitte und Namen als Datei, um später weiterzuarbeiten oder das Set mit dem Team zu teilen.</p>
+      <div class="row">
+        <button class="btn ghost" type="button" id="saveProj">Projekt speichern</button>
+        <button class="btn ghost" type="button" id="openProj">Projekt öffnen</button>
+        <input type="file" id="projFile" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </div>
+
+  <style>
+  .prev{flex:2 1 520px;display:flex;flex-direction:column;gap:20px}
+  .prev-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;border-bottom:1px solid #e3e3e3;padding-bottom:12px}
+  .prev-h strong{font-size:clamp(26px,3vw,36px);font-weight:300;letter-spacing:-.02em;line-height:1.1}
+  .badge{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:1px solid #111;padding:3px 8px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:28px 22px;padding:10px 6px}
+  .tile{position:relative;transform:rotate(var(--r,0deg));transition:transform .2s}
+  .tile:hover{transform:rotate(0) translateY(-3px)}
+  .open{display:flex;flex-direction:column;gap:8px;width:100%;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:400 13px 'Inter Tight',sans-serif;color:var(--mu)}
+  .open canvas{width:100%;display:block;background:#fff;border:1px solid var(--ln);box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 28px rgba(0,0,0,.08)}
+  .open:focus-visible{outline:2px solid var(--hv);outline-offset:4px}
+  .cap{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cap b{font-weight:600;color:#111}
+  .tile.warn canvas{outline:2px solid var(--or);outline-offset:-2px}
+  .tile.warn .cap::after{content:"unscharf";color:var(--hv);font-weight:600}
+  .rm{position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;border:1px solid #111;background:#fff;cursor:pointer;font:600 16px/1 'Inter Tight',sans-serif;padding:0}
+  .rm:hover{background:var(--hv);border-color:var(--hv);color:#fff}
+  .sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:28px 22px;padding:6px}
+  .sheet{margin:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--mu)}
+  .sheet canvas{width:100%;display:block;background:#fff;border:1px solid var(--ln);box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 28px rgba(0,0,0,.08)}
+  </style>
+  <section class="prev" aria-label="Vorschau">
+    <div class="prev-h"><strong id="sum"></strong><span class="badge" id="sample">Beispiel mit Emojis</span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="sheets" id="sheets" hidden></div>
+  </section>
+</main>
+
+<style>
+footer{border-top:1px solid #111;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:14px;color:var(--mu)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;font-size:15px;max-width:calc(100% - 32px);z-index:30}
+.ov{position:fixed;inset:0;background:rgba(17,17,17,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ed{background:#fff;width:min(620px,100%);max-height:100%;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:16px;border-top:4px solid var(--or)}
+.ed-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ed-h h2{margin:0;font-size:22px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em}
+.ed-nav{display:flex;gap:6px}
+.ed-nav button{width:44px;height:44px;border:1px solid #111;background:#fff;cursor:pointer;font:600 18px 'Inter Tight',sans-serif}
+.ed-nav button:hover{background:#111;color:#fff}
+#edC{width:100%;display:block;cursor:grab;touch-action:none;border:1px solid #111;background:#f1f0ee}
+#edC:active{cursor:grabbing}
+.zoom{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mu)}
+.zoom input{flex:1;accent-color:var(--or);height:44px}
+</style>
+<footer><span>Wer isch's? Bilder für Guess Who Travel Edition.</span><span>Alles läuft im Browser. Deine Bilder bleiben auf deinem Gerät.</span></footer>
+</div>
+
+<div class="ov" id="ov" hidden>
+  <div class="ed" role="dialog" aria-modal="true" aria-labelledby="edT">
+    <div class="ed-h"><h2 id="edT">Bild</h2><div class="ed-nav"><button type="button" id="edPrev" aria-label="Vorheriges Bild">‹</button><button type="button" id="edNext" aria-label="Nächstes Bild">›</button></div></div>
+    <canvas id="edC" tabindex="0" aria-label="Ausschnitt. Ziehen verschiebt, Mausrad oder Regler zoomt, Pfeiltasten verschieben."></canvas>
+    <p class="muted" id="edRes"></p>
+    <label class="zoom">Zoom<input type="range" id="edZoom" min="1" max="5" step="0.01" value="1"></label>
+    <div class="row"><button class="btn ghost" type="button" id="edRot">Um 90° drehen</button><button class="btn ghost" type="button" id="edReset">Zurücksetzen</button></div>
+    <label class="sel">Name<input type="text" id="edName" maxlength="20" autocomplete="off"></label>
+    <label class="chk"><input type="checkbox" id="edNames"> Namen unten ins Bild drucken</label>
+    <div class="row"><button class="btn" type="button" id="edDone">Fertig</button><button class="link" type="button" id="edDel">Bild entfernen</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'werischs-v1', PXMM = 300 / 25.4, MAXI = 96;
+const FACES = ['👩','👨','👧','👦','👵','👴','🧔','👱‍♀️','👱','👩‍🦰','👨‍🦰','👩‍🦱','👨‍🦱','👩‍🦳','👨‍🦳','👨‍🦲','👮','👷','🧑‍🍳','🧑‍🚀','🤠','👸','🤴','🧙'];
+const NAMES = ['Lea','Noah','Mia','Luca','Emma','Leon','Lina','Elias','Sara','Nino','Lara','Jan','Alina','Levin','Nora','Tim','Elin','Finn','Mila','Rafael','Zoe','Matteo','Ella','Gian'];
+const BGS = ['#ffd6e7','#ffe8b3','#c9f0d9','#cfe3ff','#e6d9ff','#ffd9c7'];
+const ROT = ['-1.2deg','0.9deg','-0.6deg','1.2deg','-0.9deg','0.7deg'];
+const DEF = { w: 24, h: 28, copies: 3, order: 'set', names: false, fmt: 'a4', cut: 'lines', gap: 2 };
+const CHOICES = { copies: [1,2,3,4], order: ['set','pair'], fmt: ['a4','foto'], cut: ['lines','marks','none'], gap: [0,1,2,3,4] };
+let S = { ...DEF }, imgs = [], samp = [], view = 'img', warned = false;
+const pool = () => imgs.length ? imgs : samp;
+const mm = v => String(+(+v).toFixed(1)).replace('.', ',');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const num = (v, f) => typeof v === 'number' && Number.isFinite(v) ? v : f;
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3400); }
+
+function makeImg(d, n, o = {}) {
+  const el = new Image();
+  const e = { d, n: n || '', z: clamp(num(o.z, 1), 1, 5), cx: clamp(num(o.cx, .5), 0, 1), cy: clamp(num(o.cy, .5), 0, 1), r: [0,90,180,270].includes(o.r) ? o.r : 0, el };
+  el.onload = () => queue();
+  el.src = d;
+  return e;
+}
+function makeSamples() {
+  samp = FACES.map((f, i) => {
+    const c = document.createElement('canvas'); c.width = c.height = 360;
+    const x = c.getContext('2d');
+    x.fillStyle = BGS[i % BGS.length]; x.fillRect(0, 0, 360, 360);
+    x.font = '250px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(f, 180, 196);
+    return makeImg(c.toDataURL('image/png'), NAMES[i]);
+  });
+}
+
+// Ausschnitt: das Bild deckt den Rahmen immer ganz ab. cx, cy = Bildpunkt in der Rahmenmitte (0 bis 1).
+function geo(e, W, H) {
+  const im = e.el, iw = im.naturalWidth || 1, ih = im.naturalHeight || 1, q = e.r % 180;
+  const ew = q ? ih : iw, eh = q ? iw : ih, s = Math.max(W / ew, H / eh) * e.z;
+  return { iw, ih, ew, eh, s };
+}
+function fit(e, W, H) {
+  const { ew, eh, s } = geo(e, W, H), hx = W / (2 * s * ew), hy = H / (2 * s * eh);
+  e.cx = clamp(e.cx, hx, 1 - hx); e.cy = clamp(e.cy, hy, 1 - hy);
+}
+function drawTile(x, e, X, Y, W, H) {
+  x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip();
+  x.fillStyle = '#fff'; x.fillRect(X, Y, W, H);
+  const im = e.el;
+  if (im.complete && im.naturalWidth) {
+    fit(e, W, H);
+    const { iw, ih, ew, eh, s } = geo(e, W, H);
+    x.translate(X + W / 2, Y + H / 2); x.scale(s, s);
+    x.translate(-e.cx * ew + ew / 2, -e.cy * eh + eh / 2);
+    x.rotate(e.r * Math.PI / 180);
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(im, -iw / 2, -ih / 2);
+  }
+  x.restore();
+  if (S.names && e.n) {
+    const sh = H * .2; let fs = sh * .64;
+    x.fillStyle = 'rgba(255,255,255,.92)'; x.fillRect(X, Y + H - sh, W, sh);
+    x.font = `600 ${fs}px "Inter Tight",sans-serif`;
+    const tw = x.measureText(e.n).width;
+    if (tw > W * .9) { fs *= W * .9 / tw; x.font = `600 ${fs}px "Inter Tight",sans-serif`; }
+    x.fillStyle = '#111'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(e.n, X + W / 2, Y + H - sh / 2 + fs * .04);
+  }
+}
+function dpiOf(e) {
+  if (!e.el.naturalWidth) return 999;
+  const W = S.w * PXMM, H = S.h * PXMM;
+  return (W / geo(e, W, H).s) / (S.w / 25.4);
+}
+
+// Druckbogen in mm
+function layout() {
+  const { w, h } = S, g = S.gap;
+  const grid = (W, H, m, foot) => {
+    const cols = Math.max(0, Math.floor((W - 2 * m + g) / (w + g))), rows = Math.max(0, Math.floor((H - 2 * m - foot + g) / (h + g)));
+    const gw = cols * w + (cols - 1) * g, gh = rows * h + (rows - 1) * g;
+    return { W, H, m, foot, cols, rows, per: cols * rows, gw, gh, ox: (W - gw) / 2, oy: m + (H - 2 * m - foot - gh) / 2 };
+  };
+  let L;
+  if (S.fmt === 'a4') L = grid(210, 297, 7, 9);
+  else { const a = grid(100, 150, 5, 0), b = grid(150, 100, 5, 0); L = b.per > a.per ? b : a; }
+  L.pos = q => ({ x: L.ox + (q % L.cols) * (w + g), y: L.oy + Math.floor(q / L.cols) * (h + g) });
+  return L;
+}
+function items() {
+  const p = pool(), out = [];
+  if (S.order === 'set') { for (let c = 0; c < S.copies; c++) p.forEach(e => out.push(e)); }
+  else p.forEach(e => { for (let c = 0; c < S.copies; c++) out.push(e); });
+  return out;
+}
+function drawSheet(x, k, L, list, p, pages) {
+  const { w, h } = S;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, L.W * k, L.H * k);
+  const part = list.slice(p * L.per, (p + 1) * L.per);
+  part.forEach((e, q) => { const P = L.pos(q); drawTile(x, e, P.x * k, P.y * k, w * k, h * k); });
+  if (S.cut === 'lines') {
+    x.strokeStyle = '#8a8a8a'; x.lineWidth = .15 * k; const o = x.lineWidth / 2;
+    part.forEach((e, q) => { const P = L.pos(q); x.strokeRect(P.x * k - o, P.y * k - o, w * k + 2 * o, h * k + 2 * o); });
+  }
+  if (S.cut === 'marks') {
+    x.strokeStyle = '#111'; x.lineWidth = .2 * k; x.beginPath();
+    const xs = new Set(), ys = new Set();
+    for (let c = 0; c < L.cols; c++) { const a = L.ox + c * (w + S.gap); xs.add(a); xs.add(a + w); }
+    for (let r = 0; r < L.rows; r++) { const a = L.oy + r * (h + S.gap); ys.add(a); ys.add(a + h); }
+    const t = L.oy, b = L.oy + L.gh, l = L.ox, rr = L.ox + L.gw, line = (a, c, d, f) => { x.moveTo(a * k, c * k); x.lineTo(d * k, f * k); };
+    xs.forEach(v => { line(v, t - 1, v, Math.max(.5, t - 6)); line(v, b + 1, v, Math.min(L.H - L.foot - .5, b + 6)); });
+    ys.forEach(v => { line(l - 1, v, Math.max(.5, l - 6), v); line(rr + 1, v, Math.min(L.W - .5, rr + 6), v); });
+    x.stroke();
+  }
+  if (L.foot) {
+    const y = L.H - 4.5;
+    x.fillStyle = '#555'; x.font = `400 ${2.4 * k}px "Inter Tight",sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText(`Wer isch's? · Bogen ${p + 1} von ${pages} · Bilder ${mm(w)} × ${mm(h)} mm · in tatsächlicher Grösse (100 %) drucken`, 7 * k, y * k);
+    const r0 = L.W - 7 - 50;
+    x.strokeStyle = '#111'; x.lineWidth = .2 * k; x.beginPath();
+    x.moveTo(r0 * k, y * k); x.lineTo((r0 + 50) * k, y * k);
+    for (let tk = 0; tk <= 50; tk += 10) { const d = tk % 50 ? .8 : 1.5; x.moveTo((r0 + tk) * k, (y - d) * k); x.lineTo((r0 + tk) * k, (y + d) * k); }
+    x.stroke(); x.textAlign = 'right'; x.fillText('50 mm', (r0 - 2) * k, y * k);
+  }
+}
+
+// Darstellung
+let raf = 0;
+function queue() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+function render() { renderInfo(); if (view === 'img') renderTiles(); else renderSheets(); if (ei >= 0) drawEd(); }
+function renderInfo() {
+  const n = pool().length, tot = n * S.copies, L = layout(), pages = L.per ? Math.ceil(tot / L.per) : 0;
+  $('sum').textContent = `${n} Bilder · ${tot} Abzüge`;
+  $('sample').hidden = !!imgs.length;
+  $('count').textContent = imgs.length ? `${imgs.length} eigene ${imgs.length === 1 ? 'Bild' : 'Bilder'}.` : 'Noch keine eigenen Bilder. Die Vorschau zeigt ein Beispiel.';
+  $('clear').hidden = !imgs.length;
+  const si = $('setInfo'); let ok = false;
+  if (n === 24 && S.copies === 3) { si.textContent = 'Genau richtig: 3 Sets mit je 24 Bildern ergeben die 72 Bilder für ein ganzes Spiel.'; ok = true; }
+  else if (n < 24) si.textContent = `Für ein ganzes Spiel braucht es 24 verschiedene Bilder, jedes dreimal. Es fehlen noch ${24 - n}.`;
+  else if (n > 24) si.textContent = `Ein Set hat 24 Bilder. Du hast ${n - 24} mehr, zum Beispiel zum Auswechseln. Total ${tot} Abzüge.`;
+  else si.textContent = `Ein ganzes Spiel braucht jedes Bild dreimal, also 72 Abzüge. Jetzt sind es ${tot}.`;
+  si.classList.toggle('ok', ok);
+  $('sheetInfo').textContent = L.per ? `${L.per} Bilder pro Bogen (${L.cols} × ${L.rows}) · ${pages} ${S.fmt === 'foto' ? (pages === 1 ? 'Fotoabzug' : 'Fotoabzüge') : 'Bogen A4'}` : 'Die Bilder sind zu gross für dieses Papier.';
+  ['pdfBtn', 'zipBtn', 'svgBtn'].forEach(id => { $(id).disabled = !L.per; });
+}
+function renderTiles() {
+  const p = pool(), g = $('tiles'), cw = 300, ch = Math.round(cw * S.h / S.w), own = !!imgs.length;
+  g.innerHTML = p.map((e, i) => `<div class="tile" style="--r:${ROT[i % 6]}"><button class="open" type="button" data-i="${i}" aria-label="Bild ${i + 1} zuschneiden"><canvas width="${cw}" height="${ch}"></canvas><span class="cap"><b>${i + 1}</b><span></span></span></button>${own ? `<button class="rm" type="button" data-rm="${i}" aria-label="Bild ${i + 1} entfernen">×</button>` : ''}</div>`).join('');
+  g.querySelectorAll('.tile').forEach((t, i) => {
+    const e = p[i];
+    drawTile(t.querySelector('canvas').getContext('2d'), e, 0, 0, cw, ch);
+    t.querySelector('.cap span').textContent = e.n;
+    t.classList.toggle('warn', own && dpiOf(e) < 150);
+  });
+}
+function renderSheets() {
+  const L = layout(), list = items(), box = $('sheets');
+  if (!L.per) { box.innerHTML = '<p class="info">Die Bilder sind zu gross für dieses Papier.</p>'; return; }
+  const pages = Math.ceil(list.length / L.per), k = 3;
+  box.innerHTML = Array.from({ length: pages }, (_, p) => `<figure class="sheet"><canvas width="${Math.round(L.W * k)}" height="${Math.round(L.H * k)}"></canvas><figcaption>${S.fmt === 'foto' ? 'Fotoabzug' : 'Bogen'} ${p + 1} von ${pages}</figcaption></figure>`).join('');
+  box.querySelectorAll('canvas').forEach((c, p) => drawSheet(c.getContext('2d'), k, L, list, p, pages));
+}
+function setView(v) {
+  view = v;
+  $('tabImg').setAttribute('aria-pressed', v === 'img'); $('tabSheet').setAttribute('aria-pressed', v === 'sheet');
+  $('tiles').hidden = v !== 'img'; $('sheets').hidden = v !== 'sheet';
+  queue();
+}
+
+// Einstellungen
+function hints() {
+  $('fmtHint').textContent = S.fmt === 'a4'
+    ? 'Im Druckdialog «Tatsächliche Grösse» (100 %) wählen. Die Kontrollstrecke unten rechts misst dann genau 50 mm.'
+    : 'Lade die JPG-Dateien beim Fotoservice hoch und wähle «ganzes Bild» statt «randlos». Sonst wird beschnitten und die Grösse stimmt nicht mehr.';
+  $('cutHint').textContent = { lines: 'Feine graue Linie um jedes Bild. Zum Ausschneiden mit der Schere, innen an der Linie entlang.', marks: 'Kurze Marken am Bogenrand. Für den Papierschneider. Mit 0 mm Abstand genügt ein Schnitt pro Linie.', none: 'Ohne Linien, zum Beispiel für den Schneideplotter mit der Schnittvorlage (SVG).' }[S.cut];
+  $('zipBtn').hidden = S.fmt !== 'foto';
+}
+function syncUI() {
+  $('w').value = S.w; $('h').value = S.h;
+  ['copies', 'order', 'fmt', 'cut', 'gap'].forEach(id => { $(id).value = String(S[id]); });
+  $('names').checked = $('edNames').checked = S.names;
+  hints();
+}
+function setS(k, v, toSheet) { S[k] = v; store(); hints(); if (toSheet && view !== 'sheet') setView('sheet'); else queue(); }
+['w', 'h'].forEach(id => $(id).addEventListener('input', () => { const v = parseFloat($(id).value.replace(',', '.')); if (v >= 10 && v <= 120) setS(id, v); }));
+['w', 'h'].forEach(id => $(id).addEventListener('change', () => { $(id).value = S[id]; }));
+$('swap').addEventListener('click', () => { [S.w, S.h] = [S.h, S.w]; syncUI(); store(); queue(); });
+$('resetSize').addEventListener('click', () => { S.w = 24; S.h = 28; syncUI(); store(); queue(); });
+$('copies').addEventListener('change', e => setS('copies', +e.target.value, true));
+$('order').addEventListener('change', e => setS('order', e.target.value, true));
+$('fmt').addEventListener('change', e => setS('fmt', e.target.value, true));
+$('cut').addEventListener('change', e => setS('cut', e.target.value, true));
+$('gap').addEventListener('change', e => setS('gap', +e.target.value, true));
+$('names').addEventListener('change', e => { $('edNames').checked = e.target.checked; setS('names', e.target.checked); });
+$('tabImg').addEventListener('click', () => setView('img'));
+$('tabSheet').addEventListener('click', () => setView('sheet'));
+
+// Bilder laden
+function nameOf(s) {
+  s = s.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+  if (/^(img|dsc|pxl|photo|image|bild|whatsapp|screenshot)\b|^[\d ]+$/i.test(s)) return '';
+  return s.slice(0, 20);
+}
+function shrink(f) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      const M = 900, sc = Math.min(1, M / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * sc)); c.height = Math.max(1, Math.round(im.naturalHeight * sc));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .86));
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(); };
+    im.src = u;
+  });
+}
+async function addFiles(files) {
+  const list = [...files].filter(f => /^image\//.test(f.type));
+  if (!list.length) { toast('Keine Bilddateien gefunden.'); return; }
+  for (const f of list) {
+    if (imgs.length >= MAXI) { toast(`Höchstens ${MAXI} Bilder.`); break; }
+    if (f.size > 30e6) { toast(`${f.name} ist zu gross.`); continue; }
+    try { imgs.push(makeImg(await shrink(f), nameOf(f.name))); }
+    catch (e) { toast(`${f.name} konnte nicht gelesen werden.`); }
+  }
+  store(); setView('img');
+}
+$('pick').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
+drop.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => { e.preventDefault(); if (e.target.closest && !e.target.closest('#drop') && e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+$('clear').addEventListener('click', () => { imgs = []; store(); queue(); toast('Alle Bilder entfernt.'); });
+$('tiles').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { imgs.splice(+rm.dataset.rm, 1); store(); queue(); return; }
+  const op = e.target.closest('[data-i]');
+  if (op) openEd(+op.dataset.i);
+});
+
+// Zuschneiden
+let ei = -1, drag = null, back = null;
+const C = $('edC');
+function openEd(i) { back = document.activeElement; ei = i; $('ov').hidden = false; document.body.style.overflow = 'hidden'; fillEd(); C.focus(); }
+function fillEd() {
+  const p = pool(), e = p[ei];
+  $('edT').textContent = `Bild ${ei + 1} von ${p.length}`;
+  $('edName').value = e.n; $('edZoom').value = e.z;
+  $('edDel').hidden = !imgs.length;
+  C.width = 900; C.height = Math.round(900 * S.h / S.w);
+  drawEd();
+}
+function drawEd() {
+  const e = pool()[ei]; if (!e) return;
+  const x = C.getContext('2d'); x.clearRect(0, 0, C.width, C.height);
+  drawTile(x, e, 0, 0, C.width, C.height);
+  const d = Math.round(dpiOf(e));
+  $('edRes').textContent = imgs.length ? (d < 150 ? `Wenig Auflösung (${d} dpi). Das Bild wird unscharf. Weniger zoomen oder ein grösseres Foto nehmen.` : `Ziehen verschiebt den Ausschnitt. Auflösung beim Druck: ${d >= 600 ? 'über 600' : d} dpi.`) : 'Beispielbild. Ziehen verschiebt den Ausschnitt.';
+}
+function closeEd() { if (ei < 0) return; $('ov').hidden = true; document.body.style.overflow = ''; ei = -1; drag = null; store(); queue(); if (back && back.isConnected) back.focus(); }
+function move(dx, dy) { const e = pool()[ei], g = geo(e, C.width, C.height); e.cx -= dx / (g.s * g.ew); e.cy -= dy / (g.s * g.eh); drawEd(); }
+function zoomTo(z) { const e = pool()[ei]; e.z = clamp(z, 1, 5); $('edZoom').value = e.z; drawEd(); }
+C.addEventListener('pointerdown', ev => { drag = { x: ev.clientX, y: ev.clientY }; C.setPointerCapture(ev.pointerId); });
+C.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const k = C.width / C.getBoundingClientRect().width;
+  move((ev.clientX - drag.x) * k, (ev.clientY - drag.y) * k);
+  drag = { x: ev.clientX, y: ev.clientY };
+});
+['pointerup', 'pointercancel'].forEach(t => C.addEventListener(t, () => { drag = null; }));
+C.addEventListener('wheel', ev => { ev.preventDefault(); zoomTo(pool()[ei].z * Math.exp(-ev.deltaY * .0015)); }, { passive: false });
+C.addEventListener('keydown', ev => {
+  const st = C.width * .03, m = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[ev.key];
+  if (m) { ev.preventDefault(); move(-m[0], -m[1]); }
+  else if (ev.key === '+' || ev.key === '=') zoomTo(pool()[ei].z * 1.1);
+  else if (ev.key === '-') zoomTo(pool()[ei].z / 1.1);
+});
+$('edZoom').addEventListener('input', e => zoomTo(+e.target.value));
+$('edRot').addEventListener('click', () => { const e = pool()[ei]; e.r = (e.r + 90) % 360; e.cx = e.cy = .5; drawEd(); });
+$('edReset').addEventListener('click', () => { const e = pool()[ei]; e.z = 1; e.cx = e.cy = .5; e.r = 0; $('edZoom').value = 1; drawEd(); });
+$('edName').addEventListener('input', e => { pool()[ei].n = e.target.value.slice(0, 20); drawEd(); });
+$('edNames').addEventListener('change', e => { S.names = e.target.checked; $('names').checked = S.names; store(); drawEd(); });
+$('edPrev').addEventListener('click', () => { const n = pool().length; ei = (ei - 1 + n) % n; fillEd(); });
+$('edNext').addEventListener('click', () => { const n = pool().length; ei = (ei + 1) % n; fillEd(); });
+$('edDone').addEventListener('click', closeEd);
+$('edDel').addEventListener('click', () => { imgs.splice(ei, 1); store(); if (!imgs.length) { closeEd(); return; } ei = Math.min(ei, imgs.length - 1); fillEd(); });
+$('ov').addEventListener('click', e => { if (e.target === $('ov')) closeEd(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ei >= 0) closeEd(); });
+
+// Speichern im Browser und als Projektdatei
+const pack = e => ({ d: e.d, n: e.n, z: e.z, cx: e.cx, cy: e.cy, r: e.r });
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 2, S, imgs: imgs.map(pack) })); }
+  catch (e) { if (!warned && imgs.length) { warned = true; toast('Der Browser kann nicht alle Bilder behalten. Sichere sie mit «Projekt speichern».'); } }
+}
+function apply(s) {
+  if (!s || typeof s !== 'object') return false;
+  if (s.S && typeof s.S === 'object') {
+    for (const k in DEF) {
+      const v = s.S[k];
+      if (CHOICES[k] ? CHOICES[k].includes(v) : typeof v === typeof DEF[k]) S[k] = v;
+    }
+    S.w = clamp(num(S.w, 24), 10, 120); S.h = clamp(num(S.h, 28), 10, 120);
+  }
+  imgs = (Array.isArray(s.imgs) ? s.imgs : [])
+    .filter(o => o && typeof o.d === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.d))
+    .slice(0, MAXI).map(o => makeImg(o.d, typeof o.n === 'string' ? o.n.slice(0, 20) : '', o));
+  return true;
+}
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    // Ältere Speicherstände mit dem früheren Standard 28 × 24 auf 24 × 28 umstellen
+    if (s && s.v !== 2 && s.S) { delete s.S.w; delete s.S.h; }
+    apply(s);
+  } catch (e) {}
+}
+
+// Dateien ausgeben: im Claude-Artifact über die Downloads-Funktion, sonst normaler Download (GitHub Pages)
+let DL = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { DL = d; }).catch(() => {}); } catch (e) {}
+async function saveFile(name, blob) {
+  if (DL) {
+    try { await DL.save({ filename: name, data: blob }); toast('Gespeichert.'); }
+    catch (e) { toast(e && e.code === 'declined' ? 'Speichern abgebrochen.' : 'Speichern ist hier nicht möglich.'); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+$('saveProj').addEventListener('click', () => {
+  if (!imgs.length) { toast('Lade zuerst eigene Bilder.'); return; }
+  saveFile('wer-ischs-projekt.json', new Blob([JSON.stringify({ v: 1, S, imgs: imgs.map(pack) })], { type: 'application/json' }));
+});
+$('openProj').addEventListener('click', () => $('projFile').click());
+$('projFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { if (!apply(JSON.parse(await f.text()))) throw 0; syncUI(); store(); setView('img'); toast(`${imgs.length} Bilder geladen.`); }
+  catch (err) { toast('Diese Datei ist kein Projekt von «Wer isch\'s?».'); }
+});
+
+function loadLib(src, ok) {
+  if (ok()) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+async function renderPages() {
+  await Promise.all(pool().map(e => e.el.decode().catch(() => {})));
+  try { await document.fonts.load('600 20px "Inter Tight"'); await document.fonts.load('400 20px "Inter Tight"'); } catch (e) {}
+  const L = layout(), list = items(), pages = Math.ceil(list.length / L.per), out = [];
+  const c = document.createElement('canvas'); c.width = Math.round(L.W * PXMM); c.height = Math.round(L.H * PXMM);
+  const x = c.getContext('2d');
+  for (let p = 0; p < pages; p++) { drawSheet(x, PXMM, L, list, p, pages); out.push(c.toDataURL('image/jpeg', .93)); await new Promise(r => setTimeout(r)); }
+  return { L, out };
+}
+async function busy(btn, label, job) {
+  const t = btn.textContent; btn.disabled = true; btn.textContent = label;
+  try { await job(); } catch (e) { toast('Das hat nicht geklappt. Bitte nochmals versuchen.'); }
+  finally { btn.disabled = false; btn.textContent = t; }
+}
+const tag = () => S.fmt === 'a4' ? 'a4' : '10x15';
+$('pdfBtn').addEventListener('click', () => busy($('pdfBtn'), 'PDF wird erstellt …', async () => {
+  await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf);
+  const { L, out } = await renderPages(), o = L.W > L.H ? 'landscape' : 'portrait';
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: [L.W, L.H], orientation: o });
+  out.forEach((d, p) => { if (p) doc.addPage([L.W, L.H], o); doc.addImage(d, 'JPEG', 0, 0, L.W, L.H, undefined, 'FAST'); });
+  await saveFile(`wer-ischs-${tag()}.pdf`, doc.output('blob'));
+}));
+$('zipBtn').addEventListener('click', () => busy($('zipBtn'), 'Bilder werden erstellt …', async () => {
+  await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', () => window.JSZip);
+  const { out } = await renderPages(), z = new window.JSZip();
+  out.forEach((d, p) => z.file(`wer-ischs-10x15-${String(p + 1).padStart(2, '0')}.jpg`, d.split(',')[1], { base64: true }));
+  await saveFile('wer-ischs-fotoabzuege-10x15.zip', await z.generateAsync({ type: 'blob' }));
+}));
+$('svgBtn').addEventListener('click', () => {
+  const L = layout(), { w, h } = S, n = Math.min(L.per, items().length), f = v => +v.toFixed(3), W = L.W, H = L.H;
+  const rects = Array.from({ length: n }, (_, q) => { const P = L.pos(q); return `    <rect x="${f(P.x)}" y="${f(P.y)}" width="${f(w)}" height="${f(h)}"/>`; }).join('\n');
+  const mk = [[6,6,11,6],[6,6,6,11],[W-6,6,W-11,6],[W-6,6,W-6,11],[6,H-6,11,H-6],[6,H-6,6,H-11],[W-6,H-6,W-11,H-6],[W-6,H-6,W-6,H-11]];
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
+  <title>Wer isch's? Schnittvorlage, Bilder ${mm(w)} x ${mm(h)} mm, ${n} pro Bogen</title>
+  <g id="ausrichten" fill="none" stroke="#0000ff" stroke-width="0.2">
+    <rect x="0" y="0" width="${W}" height="${H}"/>
+${mk.map(([a, b, c, d]) => `    <line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('\n')}
+  </g>
+  <g id="schneiden" fill="none" stroke="#ff0000" stroke-width="0.01">
+${rects}
+  </g>
+</svg>
+`;
+  saveFile(`wer-ischs-schnittvorlage-${tag()}.svg`, new Blob([svg], { type: 'image/svg+xml' }));
+});
+
+makeSamples();
+restore();
+syncUI();
+setView('img');
+if (document.fonts) document.fonts.ready.then(queue);
+}
+</script>
+</body>
+</html>
