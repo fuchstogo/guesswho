@@ -169,7 +169,7 @@ select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #
       <p class="muted" id="fmtHint"></p>
       <div class="two">
         <label class="sel">Schnitthilfe
-          <select id="cut"><option value="lines">Linien um jedes Bild</option><option value="marks">Marken am Rand</option><option value="none">Keine</option></select>
+          <select id="cut"><option value="lines">Linien um jedes Bild</option><option value="marks">Marken am Rand</option><option value="laser">Ohne Linien, zum Lasern</option><option value="none">Keine</option></select>
         </label>
         <label class="sel">Abstand zwischen den Bildern
           <select id="gap"><option value="0">0 mm</option><option value="1">1 mm</option><option value="2">2 mm</option><option value="3">3 mm</option><option value="4">4 mm</option></select>
@@ -267,7 +267,7 @@ const NAMES = ['Lea','Noah','Mia','Luca','Emma','Leon','Lina','Elias','Sara','Ni
 const BGS = ['#ffd6e7','#ffe8b3','#c9f0d9','#cfe3ff','#e6d9ff','#ffd9c7'];
 const ROT = ['-1.2deg','0.9deg','-0.6deg','1.2deg','-0.9deg','0.7deg'];
 const DEF = { w: 24, h: 28, copies: 3, order: 'set', names: false, fmt: 'a4', cut: 'lines', gap: 2, align: true };
-const CHOICES = { copies: [1,2,3,4], order: ['set','pair'], fmt: ['a4','foto'], cut: ['lines','marks','none'], gap: [0,1,2,3,4] };
+const CHOICES = { copies: [1,2,3,4], order: ['set','pair'], fmt: ['a4','foto'], cut: ['lines','marks','laser','none'], gap: [0,1,2,3,4] };
 let S = { ...DEF }, imgs = [], samp = [], view = 'img', warned = false;
 const pool = () => imgs.length ? imgs : samp;
 const mm = v => String(+(+v).toFixed(1)).replace('.', ',');
@@ -338,6 +338,7 @@ function dpiOf(e) {
 const marksOf = (W, H) => [[5,5,9,5],[5,5,5,9],[W-5,5,W-9,5],[W-5,5,W-5,9],[5,H-5,9,H-5],[5,H-5,5,H-9],[W-5,H-5,W-9,H-5],[W-5,H-5,W-5,H-9]];
 
 // Druckbogen in mm
+const bleed = () => S.cut === 'laser' ? Math.min(1, S.gap / 2) : 0;
 function layout() {
   const { w, h } = S, g = S.gap;
   const grid = (W, H, m, foot) => {
@@ -361,7 +362,9 @@ function drawSheet(x, k, L, list, p, pages) {
   const { w, h } = S;
   x.fillStyle = '#fff'; x.fillRect(0, 0, L.W * k, L.H * k);
   const part = list.slice(p * L.per, (p + 1) * L.per);
-  part.forEach((e, q) => { const P = L.pos(q); drawTile(x, e, P.x * k, P.y * k, w * k, h * k); });
+  // Zum Lasern reicht jedes Bild etwas über die Schnittlinie hinaus, damit kleine Verschiebungen keinen weissen Rand geben
+  const b = bleed();
+  part.forEach((e, q) => { const P = L.pos(q); drawTile(x, e, (P.x - b) * k, (P.y - b) * k, (w + 2 * b) * k, (h + 2 * b) * k); });
   if (S.cut === 'lines') {
     x.strokeStyle = '#8a8a8a'; x.lineWidth = .15 * k; const o = x.lineWidth / 2;
     part.forEach((e, q) => { const P = L.pos(q); x.strokeRect(P.x * k - o, P.y * k - o, w * k + 2 * o, h * k + 2 * o); });
@@ -441,7 +444,7 @@ function hints() {
   $('fmtHint').textContent = S.fmt === 'a4'
     ? 'Im Druckdialog «Tatsächliche Grösse» (100 %) wählen. Die Kontrollstrecke unten rechts misst dann genau 50 mm.'
     : 'Lade die JPG-Dateien beim Fotoservice hoch und wähle «ganzes Bild» statt «randlos». Sonst wird beschnitten und die Grösse stimmt nicht mehr.';
-  $('cutHint').textContent = { lines: 'Feine graue Linie um jedes Bild. Zum Ausschneiden mit der Schere, innen an der Linie entlang.', marks: 'Kurze Marken am Bogenrand. Für den Papierschneider. Mit 0 mm Abstand genügt ein Schnitt pro Linie.', none: 'Ohne Linien, zum Beispiel für den Schneideplotter mit der Schnittvorlage (SVG).' }[S.cut];
+  $('cutHint').textContent = { lines: 'Feine graue Linie um jedes Bild. Zum Ausschneiden mit der Schere, innen an der Linie entlang.', marks: 'Kurze Marken am Bogenrand. Für den Papierschneider. Mit 0 mm Abstand genügt ein Schnitt pro Linie.', laser: `Ohne Linien und ohne weissen Rand. ${S.gap ? `Jedes Bild reicht ${mm(bleed())} mm über die Schnittlinie hinaus, damit kleine Verschiebungen beim Lasern nicht auffallen.` : 'Mit 0 mm Abstand stossen die Bilder direkt aneinander. Für einen Überstand mindestens 2 mm Abstand wählen.'} Dazu die Schnittvorlage (SVG) verwenden.`, none: 'Ohne Linien, Bilder genau in der Endgrösse.' }[S.cut];
   $('zipBtn').hidden = S.fmt !== 'foto';
 }
 function syncUI() {
@@ -459,7 +462,7 @@ $('resetSize').addEventListener('click', () => { S.w = 24; S.h = 28; syncUI(); s
 $('copies').addEventListener('change', e => setS('copies', +e.target.value, true));
 $('order').addEventListener('change', e => setS('order', e.target.value, true));
 $('fmt').addEventListener('change', e => setS('fmt', e.target.value, true));
-$('cut').addEventListener('change', e => setS('cut', e.target.value, true));
+$('cut').addEventListener('change', e => { if (e.target.value === 'laser') { S.align = true; $('align').checked = true; } setS('cut', e.target.value, true); });
 $('gap').addEventListener('change', e => setS('gap', +e.target.value, true));
 $('names').addEventListener('change', e => { $('edNames').checked = e.target.checked; setS('names', e.target.checked); });
 $('align').addEventListener('change', e => setS('align', e.target.checked, true));
