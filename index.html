@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wer isch's?</title>
-<meta name="claude:search" content="Wer isch's? erstellt Bildvorlagen für ein selbst gedrucktes Guess-Who- oder Wer-ist-es-Spiel in der Reiseversion. Man lädt eigene Fotos hoch, schneidet jedes Bild auf 24 × 28 mm zu, ergänzt auf Wunsch Namen und erhält Druckbogen mit Schnittlinien als PDF, als JPG für den Fotoservice oder als Schnittvorlage (SVG). Gestaltet wie ein Werkstattblatt in Weiss, Schwarz und Pink.">
+<meta name="claude:search" content="Wer isch's? erstellt Bildvorlagen für ein selbst gedrucktes Guess-Who- oder Wer-ist-es-Spiel in der Reiseversion. Man lädt eigene Fotos hoch, schneidet jedes Bild auf 24 × 28 mm zu, ergänzt auf Wunsch Namen und erhält Druckbogen als PDF oder als JPG für den Fotoservice, mit Schnittlinien zum Ausschneiden oder ohne Linien mit Ausrichtungsmarken zum Lasern, dazu eine Schnittvorlage (SVG). Gestaltet wie ein Werkstattblatt in Weiss, Schwarz und Pink.">
 <meta name="robots" content="noai, noimageai">
 <meta name="description" content="Eigene Bilder für Guess Who Travel Edition zuschneiden und als Druckbogen ausgeben.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%221%22 y=%225%22 width=%2230%22 height=%2222%22 rx=%224%22 fill=%22%23ff2e88%22/%3E%3Crect x=%225%22 y=%229%22 width=%2210%22 height=%228%22 fill=%22%23fff%22/%3E%3Crect x=%2217%22 y=%229%22 width=%2210%22 height=%228%22 fill=%22%23fff%22/%3E%3Crect x=%225%22 y=%2219%22 width=%2210%22 height=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E">
@@ -130,7 +130,7 @@ select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #
           <li><b>Hintergrund:</b> ruhig und einfarbig. Eine eigene Farbe pro Person hilft beim Spielen.</li>
           <li><b>Licht:</b> gleichmässiges Tageslicht, kein Gegenlicht. Dunkle Fotos werden im Druck noch dunkler.</li>
           <li><b>Merkmale:</b> Brille, Hut, Haarfarbe oder Bart gut sichtbar. Das macht die Ja-Nein-Fragen spannend.</li>
-          <li><b>Datei:</b> JPG oder PNG.</li>
+          <li><b>Datei:</b> JPG oder PNG. Das iPhone wandelt HEIC-Fotos beim Hochladen meist selbst um. Am Computer vorher als JPG exportieren.</li>
         </ul>
       </details>
       <div class="row"><span class="muted" id="count"></span><button class="link" type="button" id="clear" hidden>Alle entfernen</button></div>
@@ -236,7 +236,7 @@ footer{border-top:1px solid #111;padding-top:20px;display:flex;flex-wrap:wrap;ju
 .ed-nav{display:flex;gap:6px}
 .ed-nav button{width:44px;height:44px;border:1px solid #111;background:#fff;cursor:pointer;font:600 18px 'Inter Tight',sans-serif}
 .ed-nav button:hover{background:#111;color:#fff}
-#edC{width:100%;display:block;cursor:grab;touch-action:none;border:1px solid #111;background:#f1f0ee}
+#edC{height:min(48vh,460px);width:auto;max-width:100%;align-self:center;display:block;cursor:grab;touch-action:none;border:1px solid #111;background:#f1f0ee}
 #edC:active{cursor:grabbing}
 .zoom{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mu)}
 .zoom input{flex:1;accent-color:var(--or);height:44px}
@@ -320,7 +320,7 @@ function drawTile(x, e, X, Y, W, H) {
   x.restore();
   if (S.names && e.n) {
     const sh = H * .2; let fs = sh * .64;
-    x.fillStyle = 'rgba(255,255,255,.92)'; x.fillRect(X, Y + H - sh, W, sh);
+    x.fillStyle = '#fff'; x.fillRect(X, Y + H - sh, W, sh);
     x.font = `600 ${fs}px "Inter Tight",sans-serif`;
     const tw = x.measureText(e.n).width;
     if (tw > W * .9) { fs *= W * .9 / tw; x.font = `600 ${fs}px "Inter Tight",sans-serif`; }
@@ -363,8 +363,19 @@ function drawSheet(x, k, L, list, p, pages) {
   x.fillStyle = '#fff'; x.fillRect(0, 0, L.W * k, L.H * k);
   const part = list.slice(p * L.per, (p + 1) * L.per);
   // Zum Lasern reicht jedes Bild etwas über die Schnittlinie hinaus, damit kleine Verschiebungen keinen weissen Rand geben
-  const b = bleed();
-  part.forEach((e, q) => { const P = L.pos(q); drawTile(x, e, (P.x - b) * k, (P.y - b) * k, (w + 2 * b) * k, (h + 2 * b) * k); });
+  const b = bleed() * k, tw = Math.round(w * k), th = Math.round(h * k);
+  const off = b ? Object.assign(document.createElement('canvas'), { width: tw, height: th }) : null;
+  part.forEach((e, q) => {
+    const P = L.pos(q), X = P.x * k, Y = P.y * k;
+    if (!off) { drawTile(x, e, X, Y, w * k, h * k); return; }
+    const o = off.getContext('2d'); drawTile(o, e, 0, 0, tw, th);
+    const W = w * k, H = h * k;
+    x.drawImage(off, 0, 0, 1, th, X - b, Y, b, H); x.drawImage(off, tw - 1, 0, 1, th, X + W, Y, b, H);
+    x.drawImage(off, 0, 0, tw, 1, X, Y - b, W, b); x.drawImage(off, 0, th - 1, tw, 1, X, Y + H, W, b);
+    x.drawImage(off, 0, 0, 1, 1, X - b, Y - b, b, b); x.drawImage(off, tw - 1, 0, 1, 1, X + W, Y - b, b, b);
+    x.drawImage(off, 0, th - 1, 1, 1, X - b, Y + H, b, b); x.drawImage(off, tw - 1, th - 1, 1, 1, X + W, Y + H, b, b);
+    x.drawImage(off, X, Y, W, H);
+  });
   if (S.cut === 'lines') {
     x.strokeStyle = '#8a8a8a'; x.lineWidth = .15 * k; const o = x.lineWidth / 2;
     part.forEach((e, q) => { const P = L.pos(q); x.strokeRect(P.x * k - o, P.y * k - o, w * k + 2 * o, h * k + 2 * o); });
@@ -443,7 +454,7 @@ function setView(v) {
 function hints() {
   $('fmtHint').textContent = S.fmt === 'a4'
     ? 'Im Druckdialog «Tatsächliche Grösse» (100 %) wählen. Die Kontrollstrecke unten rechts misst dann genau 50 mm.'
-    : 'Lade die JPG-Dateien beim Fotoservice hoch und wähle «ganzes Bild» statt «randlos». Sonst wird beschnitten und die Grösse stimmt nicht mehr.';
+    : 'Lade die JPG-Dateien beim Fotoservice hoch und wähle «ganzes Bild» statt «randlos». Sonst wird beschnitten und die Grösse stimmt nicht mehr. Manche Labors drucken «10 × 15» als 10,2 × 15,2 cm, dann werden die Bilder etwa 2 % grösser. Für exakte Masse A4 wählen.';
   $('cutHint').textContent = { lines: 'Feine graue Linie um jedes Bild. Zum Ausschneiden mit der Schere, innen an der Linie entlang.', marks: 'Kurze Marken am Bogenrand. Für den Papierschneider. Mit 0 mm Abstand genügt ein Schnitt pro Linie.', laser: `Ohne Linien und ohne weissen Rand. ${S.gap ? `Jedes Bild reicht ${mm(bleed())} mm über die Schnittlinie hinaus, damit kleine Verschiebungen beim Lasern nicht auffallen.` : 'Mit 0 mm Abstand stossen die Bilder direkt aneinander. Für einen Überstand mindestens 2 mm Abstand wählen.'} Dazu die Schnittvorlage (SVG) verwenden.`, none: 'Ohne Linien, Bilder genau in der Endgrösse.' }[S.cut];
   $('zipBtn').hidden = S.fmt !== 'foto';
 }
