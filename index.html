@@ -176,13 +176,14 @@ select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #
         </label>
       </div>
       <p class="muted" id="cutHint"></p>
+      <label class="chk"><input type="checkbox" id="align"> Ausrichtungsmarken in den Ecken drucken (zum Lasern)</label>
       <p class="info" id="sheetInfo"></p>
       <div class="row">
         <button class="btn" type="button" id="pdfBtn">PDF erstellen</button>
         <button class="btn ghost" type="button" id="zipBtn">JPG für Fotoservice</button>
         <button class="btn ghost" type="button" id="svgBtn">Schnittvorlage (SVG)</button>
       </div>
-      <p class="muted">Schnittvorlage für Laser oder Schneideplotter: Rot schneiden, Blau nur zum Ausrichten.</p>
+      <p class="muted">Schnittvorlage für Laser oder Schneideplotter: Rot schneiden, Blau nur zum Ausrichten (in XCS auf «Ignorieren» stellen). Die Ausrichtungsmarken auf dem Bogen liegen genau auf den blauen Winkeln der Schnittvorlage. Gleiches Papier und gleiche Einstellungen wählen wie beim Drucken.</p>
     </section>
 
     <section class="step">
@@ -265,7 +266,7 @@ const FACES = ['👩','👨','👧','👦','👵','👴','🧔','👱‍♀️',
 const NAMES = ['Lea','Noah','Mia','Luca','Emma','Leon','Lina','Elias','Sara','Nino','Lara','Jan','Alina','Levin','Nora','Tim','Elin','Finn','Mila','Rafael','Zoe','Matteo','Ella','Gian'];
 const BGS = ['#ffd6e7','#ffe8b3','#c9f0d9','#cfe3ff','#e6d9ff','#ffd9c7'];
 const ROT = ['-1.2deg','0.9deg','-0.6deg','1.2deg','-0.9deg','0.7deg'];
-const DEF = { w: 24, h: 28, copies: 3, order: 'set', names: false, fmt: 'a4', cut: 'lines', gap: 2 };
+const DEF = { w: 24, h: 28, copies: 3, order: 'set', names: false, fmt: 'a4', cut: 'lines', gap: 2, align: true };
 const CHOICES = { copies: [1,2,3,4], order: ['set','pair'], fmt: ['a4','foto'], cut: ['lines','marks','none'], gap: [0,1,2,3,4] };
 let S = { ...DEF }, imgs = [], samp = [], view = 'img', warned = false;
 const pool = () => imgs.length ? imgs : samp;
@@ -333,6 +334,9 @@ function dpiOf(e) {
   return (W / geo(e, W, H).s) / (S.w / 25.4);
 }
 
+// Ausrichtungsmarken: Winkel 5 mm von jeder Ecke, 4 mm lang (gleich auf Bogen und Schnittvorlage)
+const marksOf = (W, H) => [[5,5,9,5],[5,5,5,9],[W-5,5,W-9,5],[W-5,5,W-5,9],[5,H-5,9,H-5],[5,H-5,5,H-9],[W-5,H-5,W-9,H-5],[W-5,H-5,W-5,H-9]];
+
 // Druckbogen in mm
 function layout() {
   const { w, h } = S, g = S.gap;
@@ -372,11 +376,16 @@ function drawSheet(x, k, L, list, p, pages) {
     ys.forEach(v => { line(l - 1, v, Math.max(.5, l - 6), v); line(rr + 1, v, Math.min(L.W - .5, rr + 6), v); });
     x.stroke();
   }
+  if (S.align) {
+    x.strokeStyle = '#111'; x.lineWidth = .2 * k; x.beginPath();
+    marksOf(L.W, L.H).forEach(([a, b, c, d]) => { x.moveTo(a * k, b * k); x.lineTo(c * k, d * k); });
+    x.stroke();
+  }
   if (L.foot) {
     const y = L.H - 4.5;
     x.fillStyle = '#555'; x.font = `400 ${2.4 * k}px "Inter Tight",sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle';
-    x.fillText(`Wer isch's? · Bogen ${p + 1} von ${pages} · Bilder ${mm(w)} × ${mm(h)} mm · in tatsächlicher Grösse (100 %) drucken`, 7 * k, y * k);
-    const r0 = L.W - 7 - 50;
+    x.fillText(`Wer isch's? · Bogen ${p + 1} von ${pages} · Bilder ${mm(w)} × ${mm(h)} mm · in tatsächlicher Grösse (100 %) drucken`, 14 * k, y * k);
+    const r0 = L.W - 14 - 50;
     x.strokeStyle = '#111'; x.lineWidth = .2 * k; x.beginPath();
     x.moveTo(r0 * k, y * k); x.lineTo((r0 + 50) * k, y * k);
     for (let tk = 0; tk <= 50; tk += 10) { const d = tk % 50 ? .8 : 1.5; x.moveTo((r0 + tk) * k, (y - d) * k); x.lineTo((r0 + tk) * k, (y + d) * k); }
@@ -439,6 +448,7 @@ function syncUI() {
   $('w').value = S.w; $('h').value = S.h;
   ['copies', 'order', 'fmt', 'cut', 'gap'].forEach(id => { $(id).value = String(S[id]); });
   $('names').checked = $('edNames').checked = S.names;
+  $('align').checked = S.align;
   hints();
 }
 function setS(k, v, toSheet) { S[k] = v; store(); hints(); if (toSheet && view !== 'sheet') setView('sheet'); else queue(); }
@@ -452,6 +462,7 @@ $('fmt').addEventListener('change', e => setS('fmt', e.target.value, true));
 $('cut').addEventListener('change', e => setS('cut', e.target.value, true));
 $('gap').addEventListener('change', e => setS('gap', +e.target.value, true));
 $('names').addEventListener('change', e => { $('edNames').checked = e.target.checked; setS('names', e.target.checked); });
+$('align').addEventListener('change', e => setS('align', e.target.checked, true));
 $('tabImg').addEventListener('click', () => setView('img'));
 $('tabSheet').addEventListener('click', () => setView('sheet'));
 
@@ -640,7 +651,7 @@ $('zipBtn').addEventListener('click', () => busy($('zipBtn'), 'Bilder werden ers
 $('svgBtn').addEventListener('click', () => {
   const L = layout(), { w, h } = S, n = Math.min(L.per, items().length), f = v => +v.toFixed(3), W = L.W, H = L.H;
   const rects = Array.from({ length: n }, (_, q) => { const P = L.pos(q); return `    <rect x="${f(P.x)}" y="${f(P.y)}" width="${f(w)}" height="${f(h)}"/>`; }).join('\n');
-  const mk = [[6,6,11,6],[6,6,6,11],[W-6,6,W-11,6],[W-6,6,W-6,11],[6,H-6,11,H-6],[6,H-6,6,H-11],[W-6,H-6,W-11,H-6],[W-6,H-6,W-6,H-11]];
+  const mk = marksOf(W, H);
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
   <title>Wer isch's? Schnittvorlage, Bilder ${mm(w)} x ${mm(h)} mm, ${n} pro Bogen</title>
