@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guess Who</title>
-<meta name="claude:search" content="Guess Who erstellt Bildvorlagen für ein selbst gedrucktes Guess-Who- oder Wer-ist-es-Spiel in der Reiseversion. Man lädt eigene Fotos hoch, schneidet jedes Bild auf 24 × 28 mm zu, ergänzt auf Wunsch Namen und erhält Druckbogen als PDF oder als JPG für den Fotoservice, mit Schnittlinien zum Ausschneiden oder ohne Linien mit Ausrichtungsmarken zum Lasern, dazu eine Schnittvorlage (SVG). Gestaltet wie ein Werkstattblatt in Weiss, Schwarz und Pink.">
+<meta name="claude:search" content="Guess Who erstellt Bildvorlagen für ein selbst gedrucktes Guess-Who- oder Wer-ist-es-Spiel in der Reiseversion. Man lädt eigene Fotos hoch, schneidet jedes Bild auf 24 × 28 mm zu, ergänzt auf Wunsch Namen und erhält Druckbogen als PDF oder als JPG für den Fotoservice, mit Schnittlinien zum Ausschneiden oder ohne Linien mit Ausrichtungsmarken zum Lasern, dazu eine Schnittvorlage (SVG). Ausserdem lässt sich das Spiel direkt am Laptop spielen, jede Person am eigenen Gerät oder zu zweit an einem Laptop mit Sichtschutz beim Wechsel. Gestaltet wie ein Werkstattblatt in Weiss, Schwarz und Pink.">
 <meta name="robots" content="noai, noimageai">
 <meta name="description" content="Eigene Bilder für Guess Who Travel Edition zuschneiden und als Druckbogen ausgeben.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%221%22 y=%225%22 width=%2230%22 height=%2222%22 rx=%224%22 fill=%22%23ff2e88%22/%3E%3Crect x=%225%22 y=%229%22 width=%2210%22 height=%228%22 fill=%22%23fff%22/%3E%3Crect x=%2217%22 y=%229%22 width=%2210%22 height=%228%22 fill=%22%23fff%22/%3E%3Crect x=%225%22 y=%2219%22 width=%2210%22 height=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E">
@@ -78,6 +78,7 @@ h1{flex:none;margin:0;font-size:clamp(48px,9vw,120px);font-weight:800;line-heigh
   <nav class="tabs" aria-label="Ansicht">
     <button type="button" id="tabImg" aria-pressed="true">Bilder zuschneiden</button>
     <button type="button" id="tabSheet" aria-pressed="false">Druckbogen</button>
+    <button type="button" id="tabPlay" aria-pressed="false">Am Bildschirm spielen</button>
   </nav>
 </div>
 
@@ -114,7 +115,7 @@ select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
-<main class="make">
+<main class="make" id="make">
   <div class="panel">
     <section class="step">
       <div class="step-h"><span class="step-n">1</span><h2>Bilder</h2></div>
@@ -229,6 +230,60 @@ select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #
 </main>
 
 <style>
+.play{display:flex;flex-direction:column;gap:20px}
+.play-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.play-h .seg{flex:0 1 560px}
+.play-b{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.board{flex:3 1 560px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;background:var(--or);padding:18px;border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.15);max-width:max(420px,calc((100vh - 350px) * 1.285 + 96px))}
+@media (max-width:760px){.board{max-width:none;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px;gap:10px 8px}}
+.card{background:none;border:0;padding:0;cursor:pointer;perspective:700px;display:flex;flex-direction:column;gap:4px;font:inherit}
+.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.face{position:relative;display:block;background:#fff;padding:3px;border-radius:4px;transform-origin:50% 100%;transition:transform .35s ease,filter .35s}
+.face::after{content:"";position:absolute;inset:0;border-radius:4px;background:var(--hv);opacity:0;transition:opacity .35s}
+.face canvas{width:100%;display:block}
+.card .nm{display:block;font:600 12px 'Inter Tight',sans-serif;color:#fff;text-align:center;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.down .face{transform:rotateX(-78deg)}
+.card.down .face::after{opacity:1}
+.card.down .nm{opacity:.45}
+.board.guess .card:not(.down) .face{outline:3px solid #ffd400;outline-offset:2px}
+.board.over .card{cursor:default}
+.side{flex:1 1 260px;display:flex;flex-direction:column;align-items:flex-start;gap:16px;position:sticky;top:16px}
+.turn{margin:0;font-size:28px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1.05}
+.secret{display:flex;flex-direction:column;gap:6px;width:min(160px,100%);font-size:14px;color:var(--mu)}
+.sc{position:relative;padding:0;border:1px solid #111;background:#fff;cursor:pointer;display:block}
+.sc canvas{width:100%;display:block}
+.sc .cover{position:absolute;inset:0;background:var(--or);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:800 56px/1 'Inter Tight',sans-serif;text-align:center;padding:8px}
+.sc .cover small{font:600 13px/1.3 'Inter Tight',sans-serif}
+.sc.shown .cover{display:none}
+.secret .snm{font-weight:600;color:#111;min-height:20px}
+.ov.solid{background:var(--or)}
+.pbox{background:#fff;width:min(460px,100%);max-height:100%;overflow:auto;padding:24px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;border-top:4px solid var(--or)}
+.ov.solid .pbox{border-top-color:#111}
+.pbox h2{margin:0;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1.05}
+.pbox p{margin:0;font-size:16px;line-height:1.5;color:#333}
+#povC{width:min(200px,60%);border:1px solid #111;align-self:center}
+#povN{align-self:center;font-weight:600}
+</style>
+<section class="play" id="play" hidden aria-label="Am Bildschirm spielen">
+  <div class="play-h">
+    <div class="seg" id="modeSeg" role="group" aria-label="Spielart"><button type="button" data-m="own" aria-pressed="true">Jede Person am eigenen Laptop</button><button type="button" data-m="duo" aria-pressed="false">Zu zweit an einem Laptop</button></div>
+    <button class="btn" type="button" id="newGame">Neues Spiel</button>
+  </div>
+  <div class="play-b">
+    <div class="board" id="board"></div>
+    <aside class="side">
+      <p class="turn" id="turn"></p>
+      <p class="info" id="playHelp"></p>
+      <div class="secret"><span>Deine Person</span><button type="button" class="sc" id="secretBtn" aria-label="Deine Person anzeigen oder verdecken"><canvas id="secret"></canvas><span class="cover">?<small>Antippen zum Anzeigen</small></span></button><span class="snm" id="secretName"></span></div>
+      <p class="muted" id="openInfo"></p>
+      <button class="btn" type="button" id="guessBtn">Raten</button>
+      <button class="btn ghost" type="button" id="endTurn">Zug beenden</button>
+      <button class="link" type="button" id="resetBoard">Alle Personen wieder aufstellen</button>
+    </aside>
+  </div>
+</section>
+
+<style>
 footer a{color:var(--mu)}footer a:hover{color:var(--or)}
 footer{border-top:1px solid #111;padding-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;font-size:14px;color:var(--mu)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;font-size:15px;max-width:calc(100% - 32px);z-index:30}
@@ -259,6 +314,7 @@ footer{border-top:1px solid #111;padding-top:20px;display:flex;flex-wrap:wrap;ju
     <div class="row"><button class="btn" type="button" id="edDone">Fertig</button><button class="link" type="button" id="edDel">Bild entfernen</button></div>
   </div>
 </div>
+<div class="ov" id="pov" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="povT"><h2 id="povT"></h2><canvas id="povC" hidden></canvas><span id="povN"></span><p id="povX"></p><div class="row" id="povB"></div></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -307,7 +363,7 @@ function fit(e, W, H) {
   const { ew, eh, s } = geo(e, W, H), hx = W / (2 * s * ew), hy = H / (2 * s * eh);
   e.cx = clamp(e.cx, hx, 1 - hx); e.cy = clamp(e.cy, hy, 1 - hy);
 }
-function drawTile(x, e, X, Y, W, H) {
+function drawTile(x, e, X, Y, W, H, plain) {
   x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip();
   x.fillStyle = '#fff'; x.fillRect(X, Y, W, H);
   const im = e.el;
@@ -321,7 +377,7 @@ function drawTile(x, e, X, Y, W, H) {
     x.drawImage(im, -iw / 2, -ih / 2);
   }
   x.restore();
-  if (S.names && e.n) {
+  if (!plain && S.names && e.n) {
     const sh = H * .2; let fs = sh * .64;
     x.fillStyle = '#fff'; x.fillRect(X, Y + H - sh, W, sh);
     x.font = `600 ${fs}px "Inter Tight",sans-serif`;
@@ -413,7 +469,14 @@ function drawSheet(x, k, L, list, p, pages) {
 // Darstellung
 let raf = 0;
 function queue() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; render(); }); }
-function render() { renderInfo(); if (view === 'img') renderTiles(); else renderSheets(); if (ei >= 0) drawEd(); }
+function render() {
+  renderInfo();
+  if (view === 'img') renderTiles();
+  else if (view === 'sheet') renderSheets();
+  else if (!gameValid()) newGame(G ? G.mode : 'own');
+  else renderPlay();
+  if (ei >= 0) drawEd();
+}
 function renderInfo() {
   const n = pool().length, tot = n * S.copies, L = layout(), pages = L.per ? Math.ceil(tot / L.per) : 0;
   $('sum').textContent = `${n} Bilder · ${tot} Abzüge`;
@@ -448,8 +511,9 @@ function renderSheets() {
 }
 function setView(v) {
   view = v;
-  $('tabImg').setAttribute('aria-pressed', v === 'img'); $('tabSheet').setAttribute('aria-pressed', v === 'sheet');
+  $('tabImg').setAttribute('aria-pressed', v === 'img'); $('tabSheet').setAttribute('aria-pressed', v === 'sheet'); $('tabPlay').setAttribute('aria-pressed', v === 'play');
   $('tiles').hidden = v !== 'img'; $('sheets').hidden = v !== 'sheet';
+  $('make').hidden = v === 'play'; $('play').hidden = v !== 'play';
   queue();
 }
 
@@ -482,6 +546,7 @@ $('names').addEventListener('change', e => { $('edNames').checked = e.target.che
 $('align').addEventListener('change', e => setS('align', e.target.checked, true));
 $('tabImg').addEventListener('click', () => setView('img'));
 $('tabSheet').addEventListener('click', () => setView('sheet'));
+$('tabPlay').addEventListener('click', () => { setView('play'); requestAnimationFrame(() => document.querySelector('.bar').scrollIntoView({ block: 'start' })); });
 
 // Bilder laden
 function nameOf(s) {
@@ -683,6 +748,120 @@ ${rects}
 `;
   saveFile(`guess-who-schnittvorlage-${tag()}.svg`, new Blob([svg], { type: 'image/svg+xml' }));
 });
+
+// Am Bildschirm spielen: gespielt wird mit den ersten 24 Bildern
+let G = null, povFns = [];
+const curB = () => G.boards[G.mode === 'duo' ? G.turn : 0];
+const who = i => pool()[i].n || `Bild ${i + 1}`;
+function gameValid() {
+  if (!G) return false;
+  const p = pool().slice(0, 24);
+  return p.length === G.ref.length && p.every((e, i) => e === G.ref[i]);
+}
+function newGame(mode) {
+  const ref = pool().slice(0, 24), n = ref.length, pick = () => Math.floor(Math.random() * n);
+  $('modeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === mode));
+  if (n < 2) { G = null; renderPlay(); return; }
+  G = { mode, ref, ids: ref.map((_, i) => i), turn: 0, guess: false, over: false,
+        boards: [{ down: new Set(), secret: pick(), seen: false }, { down: new Set(), secret: pick(), seen: false }] };
+  renderPlay();
+  if (mode === 'duo') duoStart();
+}
+function renderPlay() {
+  const box = $('board');
+  if (!G) { box.innerHTML = ''; $('playHelp').textContent = 'Für ein Spiel braucht es mindestens 2 Bilder.'; return; }
+  const p = pool(), B = curB(), cw = 240, ch = Math.round(cw * S.h / S.w);
+  box.innerHTML = G.ids.map(i => `<button class="card${B.down.has(i) ? ' down' : ''}" type="button" data-c="${i}" aria-pressed="${B.down.has(i)}"><span class="face"><canvas width="${cw}" height="${ch}"></canvas></span><span class="nm"></span></button>`).join('');
+  box.querySelectorAll('.card').forEach(c => {
+    const i = +c.dataset.c, e = p[i];
+    drawTile(c.querySelector('canvas').getContext('2d'), e, 0, 0, cw, ch, true);
+    c.querySelector('.nm').textContent = e.n;
+    c.setAttribute('aria-label', `${who(i)} umklappen`);
+  });
+  const sc = $('secret'); sc.width = cw; sc.height = ch;
+  drawTile(sc.getContext('2d'), p[B.secret], 0, 0, cw, ch, true);
+  updatePlay();
+}
+function updatePlay() {
+  if (!G) return;
+  const B = curB(), open = G.ids.length - B.down.size, duo = G.mode === 'duo';
+  $('turn').textContent = G.over ? 'Spiel vorbei' : duo ? `Spieler ${G.turn + 1} ist am Zug` : 'Dein Brett';
+  $('openInfo').textContent = open === 1 ? 'Nur noch eine Person offen. Jetzt raten!' : `Noch ${open} von ${G.ids.length} Personen offen.`;
+  $('secretBtn').classList.toggle('shown', B.seen);
+  $('secretName').textContent = B.seen ? who(B.secret) : '';
+  $('guessBtn').textContent = G.guess ? 'Raten abbrechen' : 'Raten';
+  $('guessBtn').disabled = G.over;
+  $('endTurn').hidden = !duo || G.over;
+  $('board').classList.toggle('guess', G.guess);
+  $('board').classList.toggle('over', G.over);
+  let help;
+  if (G.over) help = 'Mit «Neues Spiel» startet die nächste Runde.';
+  else if (G.guess) help = 'Tippe auf die Person, die du rätst.';
+  else if (duo) help = `Stelle Spieler ${2 - G.turn} eine Ja-Nein-Frage, zum Beispiel «Trägt deine Person eine Brille?». Klappe alle Personen weg, die nicht mehr passen. Dann «Zug beenden».`;
+  else help = 'Beide öffnen diese Seite am eigenen Laptop mit denselben Bildern (Projekt speichern und die Datei teilen). Abwechselnd eine Ja-Nein-Frage stellen und Personen wegklappen.';
+  if (!imgs.length) help += ' Jetzt mit Beispielbildern. Lade eigene Bilder für euer eigenes Spiel.';
+  else if (pool().length > 24) help += ' Gespielt wird mit den ersten 24 Bildern.';
+  $('playHelp').textContent = help;
+}
+function dialog(o) {
+  $('povT').textContent = o.title; $('povX').textContent = o.text || '';
+  const c = $('povC');
+  if (o.card != null) {
+    c.width = 360; c.height = Math.round(360 * S.h / S.w);
+    drawTile(c.getContext('2d'), pool()[o.card], 0, 0, c.width, c.height, true);
+    c.hidden = false; $('povN').textContent = pool()[o.card].n;
+  } else { c.hidden = true; $('povN').textContent = ''; }
+  povFns = o.buttons.map(b => b.fn);
+  $('povB').innerHTML = o.buttons.map((b, i) => `<button class="btn${b.ghost ? ' ghost' : ''}" type="button" data-b="${i}"></button>`).join('');
+  $('povB').querySelectorAll('button').forEach((el, i) => { el.textContent = o.buttons[i].label; });
+  $('pov').classList.toggle('solid', !!o.solid);
+  $('pov').hidden = false; document.body.style.overflow = 'hidden';
+  $('povB').querySelector('button').focus();
+}
+$('povB').addEventListener('click', e => {
+  const b = e.target.closest('[data-b]'); if (!b) return;
+  const fn = povFns[+b.dataset.b];
+  $('pov').hidden = true; document.body.style.overflow = '';
+  if (fn) fn();
+});
+function duoStart() {
+  const peek = (t, next) => dialog({ solid: true, title: `Spieler ${t + 1}`, text: `Spieler ${2 - t} schaut weg.`, buttons: [{ label: 'Meine Person zeigen', fn: () =>
+    dialog({ solid: true, title: `Spieler ${t + 1}, das ist deine Person`, card: G.boards[t].secret, text: `Gut merken. Damit beantwortest du die Fragen von Spieler ${2 - t}.`, buttons: [{ label: 'Gemerkt', fn: next }] }) }] });
+  peek(0, () => peek(1, () => dialog({ solid: true, title: 'Spieler 1 beginnt', text: 'Spieler 2 schaut weg.', buttons: [{ label: 'Los', fn: renderPlay }] })));
+}
+$('board').addEventListener('click', ev => {
+  const c = ev.target.closest('.card'); if (!c || !G || G.over) return;
+  const i = +c.dataset.c, B = curB();
+  if (G.guess) { guess(i); return; }
+  if (B.down.has(i)) B.down.delete(i); else B.down.add(i);
+  c.classList.toggle('down', B.down.has(i)); c.setAttribute('aria-pressed', B.down.has(i));
+  updatePlay();
+});
+function guess(i) {
+  G.guess = false; updatePlay();
+  const again = { label: 'Neues Spiel', fn: () => newGame(G.mode) }, look = { label: 'Brett ansehen', ghost: true };
+  if (G.mode === 'duo') {
+    const t = G.turn, opp = G.boards[1 - t], win = i === opp.secret;
+    G.over = true; curB().seen = true; updatePlay();
+    dialog({ title: win ? `Richtig! Spieler ${t + 1} gewinnt.` : `Falsch. Spieler ${2 - t} gewinnt.`, card: opp.secret,
+      text: win ? `Die Person von Spieler ${2 - t} ist ${who(opp.secret)}.` : `Getippt war ${who(i)}. Die Person von Spieler ${2 - t} ist ${who(opp.secret)}.`, buttons: [again, look] });
+    return;
+  }
+  dialog({ title: 'Dein Tipp', card: i, text: `Frag: «Ist es ${who(i)}?» Stimmt es, hast du gewonnen. Sonst hast du verloren.`, buttons: [
+    { label: 'Richtig', fn: () => { G.over = true; updatePlay(); dialog({ title: 'Gewonnen!', text: 'Gut geraten.', buttons: [again, look] }); } },
+    { label: 'Falsch', ghost: true, fn: () => { G.over = true; updatePlay(); dialog({ title: 'Leider falsch', text: 'Diese Runde ist verloren.', buttons: [again, look] }); } },
+    { label: 'Abbrechen', ghost: true }] });
+}
+$('guessBtn').addEventListener('click', () => { if (!G || G.over) return; G.guess = !G.guess; updatePlay(); });
+$('secretBtn').addEventListener('click', () => { if (!G) return; const B = curB(); B.seen = !B.seen; updatePlay(); });
+$('resetBoard').addEventListener('click', () => { if (!G || G.over) return; curB().down.clear(); G.guess = false; renderPlay(); });
+$('endTurn').addEventListener('click', () => {
+  if (!G || G.over) return;
+  curB().seen = false; G.guess = false; G.turn = 1 - G.turn; curB().seen = false;
+  dialog({ solid: true, title: `Spieler ${G.turn + 1} ist dran`, text: `Gib den Laptop an Spieler ${G.turn + 1}. Spieler ${2 - G.turn} schaut weg.`, buttons: [{ label: 'Los', fn: renderPlay }] });
+});
+$('newGame').addEventListener('click', () => newGame(G ? G.mode : 'own'));
+$('modeSeg').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) newGame(b.dataset.m); });
 
 makeSamples();
 restore();
