@@ -3,7 +3,7 @@
 Bildvorlagen für zwei 3D-Druck-Modelle von Printables:
 
 - [Guess Who Customizable Travel Edition](https://www.printables.com/model/1726560-guess-who-customizable-travel-edition) von spooky.engineering: 24 Personen, Bilder 24 × 28 mm, jedes Bild 3-mal
-- [Travel Guess Who](https://www.printables.com/model/1030035-travel-guess-who) von GrayWolff: 20 Personen pro Brett, Karten 17,5 × 32 mm für die Plättchen (sichtbares Fenster 15,9 × 28,2 mm, aus der STL-Datei gemessen), jedes Bild 2-mal
+- [Travel Guess Who](https://www.printables.com/model/1030035-travel-guess-who) von GrayWolff: 20 Personen pro Brett, Karten 17,5 × 32 mm für die Plättchen (sichtbares Fenster 15,9 × 28,2 mm), jedes Bild 2-mal, dazu Ziehkarten 41 × 23,5 mm fürs Kartenfach (Masse aus den STL-Dateien gemessen)
 
 Eigene Fotos hochladen, passend zum Modell zuschneiden und als Druckbogen ausgeben: PDF für A4 oder JPG für Fotoabzüge 10 × 15 cm. Zum Ausschneiden mit Schnittlinien, zum Lasern ohne Linien mit Überstand und Ausrichtungsmarken, dazu eine passende Schnittvorlage (SVG).
 Unter «Am Bildschirm spielen» lässt sich das Spiel auch digital spielen: jede Person am eigenen Laptop (gleiche Projektdatei öffnen) oder zu zweit an einem Laptop mit Sichtschutz beim Wechsel.

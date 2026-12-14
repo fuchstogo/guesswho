@@ -165,6 +165,7 @@ select{min-height:44px;font:400 16px 'Inter Tight',sans-serif;border:1px solid #
         </label>
       </div>
       <label class="chk"><input type="checkbox" id="names"> Namen unten ins Bild drucken</label>
+      <label class="chk" id="drawRow"><input type="checkbox" id="drawChk"> Ziehkarten fürs Kartenfach drucken (41 × 23,5 mm, jedes Bild einmal)</label>
       <p class="info" id="setInfo"></p>
     </section>
 
@@ -330,13 +331,14 @@ const BGS = ['#ffd6e7','#ffe8b3','#c9f0d9','#cfe3ff','#e6d9ff','#ffd9c7'];
 const ROT = ['-1.2deg','0.9deg','-0.6deg','1.2deg','-0.9deg','0.7deg'];
 const MODELS = {
   spooky: { name: 'Guess Who Customizable Travel Edition', by: 'spooky.engineering', url: 'https://www.printables.com/model/1726560-guess-who-customizable-travel-edition', w: 24, h: 28, n: 24, copies: 3, win: null },
-  graywolff: { name: 'Travel Guess Who', by: 'GrayWolff', url: 'https://www.printables.com/model/1030035-travel-guess-who', w: 17.5, h: 32, n: 20, copies: 2, win: [0.8, 2.4, 15.9, 28.2] },
+  graywolff: { name: 'Travel Guess Who', by: 'GrayWolff', url: 'https://www.printables.com/model/1030035-travel-guess-who', w: 17.5, h: 32, n: 20, copies: 2, win: [0.8, 2.4, 15.9, 28.2], draw: { w: 41, h: 23.5 } },
   custom: { n: 24, copies: 3, win: null }
 };
 const MD = () => MODELS[S.model] || MODELS.spooky;
 // Sichtfenster in mm (x, y, Breite, Höhe) relativ zur Karte; ohne Fenster ist die ganze Karte sichtbar
 const WIN = () => MD().win || [0, 0, S.w, S.h];
-const DEF = { model: 'spooky', w: 24, h: 28, copies: 3, order: 'set', names: false, fmt: 'a4', cut: 'lines', gap: 2, align: true };
+const drawOn = () => !!MD().draw && S.draw;
+const DEF = { draw: true, model: 'spooky', w: 24, h: 28, copies: 3, order: 'set', names: false, fmt: 'a4', cut: 'lines', gap: 2, align: true };
 const CHOICES = { model: ['spooky','graywolff','custom'], copies: [1,2,3,4], order: ['set','pair'], fmt: ['a4','foto'], cut: ['lines','marks','laser','none'], gap: [0,1,2,3,4] };
 let S = { ...DEF }, imgs = [], samp = [], view = 'img', warned = false;
 const pool = () => imgs.length ? imgs : samp.slice(0, MD().n);
@@ -422,8 +424,8 @@ const marksOf = (W, H) => [[5,5,9,5],[5,5,5,9],[W-5,5,W-9,5],[W-5,5,W-5,9],[5,H-
 
 // Druckbogen in mm
 const bleed = () => S.cut === 'laser' ? Math.min(1, S.gap / 2) : 0;
-function layout() {
-  const { w, h } = S, g = S.gap;
+function layout(w = S.w, h = S.h) {
+  const g = S.gap;
   const grid = (W, H, m, foot) => {
     const cols = Math.max(0, Math.floor((W - 2 * m + g) / (w + g))), rows = Math.max(0, Math.floor((H - 2 * m - foot + g) / (h + g)));
     const gw = cols * w + (cols - 1) * g, gh = rows * h + (rows - 1) * g;
@@ -441,8 +443,37 @@ function items() {
   else p.forEach(e => { for (let c = 0; c < S.copies; c++) out.push(e); });
   return out;
 }
-function drawSheet(x, k, L, list, p, pages) {
-  const { w, h } = S;
+// Ziehkarte: links das Bild im Ausschnitt des Sichtfensters, rechts der Name
+function drawCard(x, e, X, Y, W, H) {
+  const [wx, wy, ww, wh] = WIN(), pw = H * ww / wh, k = pw / ww;
+  x.fillStyle = '#fff'; x.fillRect(X, Y, W, H);
+  x.save(); x.beginPath(); x.rect(X, Y, pw, H); x.clip();
+  drawTile(x, e, X - wx * k, Y - wy * k, S.w * k, S.h * k, true);
+  x.restore();
+  x.fillStyle = '#ff2e88'; x.fillRect(X + pw, Y, H * .05, H);
+  const tx = X + pw + H * .05 + (W - pw - H * .05) / 2, tw = (W - pw - H * .05) * .86;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#777'; x.font = `400 ${H * .13}px "Inter Tight",sans-serif`;
+  x.fillText('Gesuchte Person', tx, Y + H * (e.n ? .32 : .5), tw);
+  if (e.n) {
+    let fs = H * .26; x.font = `800 ${fs}px "Inter Tight",sans-serif`;
+    const m = x.measureText(e.n).width; if (m > tw) { fs *= tw / m; x.font = `800 ${fs}px "Inter Tight",sans-serif`; }
+    x.fillStyle = '#111'; x.fillText(e.n, tx, Y + H * .6);
+  }
+}
+// Alle Druckgruppen: Karten für die Bretter, bei Bedarf Ziehkarten in eigener Grösse
+function groups() {
+  const out = [{ kind: 'tile', w: S.w, h: S.h, list: items() }];
+  if (drawOn()) out.push({ kind: 'draw', w: MD().draw.w, h: MD().draw.h, list: pool().slice() });
+  out.forEach(g => { g.L = layout(g.w, g.h); g.pages = g.L.per ? Math.ceil(g.list.length / g.L.per) : 0; });
+  return out;
+}
+function allPages() {
+  const out = []; groups().forEach(g => { for (let p = 0; p < g.pages; p++) out.push({ g, p }); });
+  return out;
+}
+function drawSheet(x, k, pg, pi, pages) {
+  const { g, p } = pg, { w, h, L, list } = g, fn = g.kind === 'draw' ? drawCard : drawTile;
   x.fillStyle = '#fff'; x.fillRect(0, 0, L.W * k, L.H * k);
   const part = list.slice(p * L.per, (p + 1) * L.per);
   // Zum Lasern reicht jedes Bild etwas über die Schnittlinie hinaus, damit kleine Verschiebungen keinen weissen Rand geben
@@ -450,8 +481,8 @@ function drawSheet(x, k, L, list, p, pages) {
   const off = b ? Object.assign(document.createElement('canvas'), { width: tw, height: th }) : null;
   part.forEach((e, q) => {
     const P = L.pos(q), X = P.x * k, Y = P.y * k;
-    if (!off) { drawTile(x, e, X, Y, w * k, h * k); return; }
-    const o = off.getContext('2d'); drawTile(o, e, 0, 0, tw, th);
+    if (!off) { fn(x, e, X, Y, w * k, h * k); return; }
+    const o = off.getContext('2d'); fn(o, e, 0, 0, tw, th);
     const W = w * k, H = h * k;
     x.drawImage(off, 0, 0, 1, th, X - b, Y, b, H); x.drawImage(off, tw - 1, 0, 1, th, X + W, Y, b, H);
     x.drawImage(off, 0, 0, tw, 1, X, Y - b, W, b); x.drawImage(off, 0, th - 1, tw, 1, X, Y + H, W, b);
@@ -481,7 +512,7 @@ function drawSheet(x, k, L, list, p, pages) {
   if (L.foot) {
     const y = L.H - 4.5;
     x.fillStyle = '#555'; x.font = `400 ${2.4 * k}px "Inter Tight",sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle';
-    x.fillText(`Guess Who · Bogen ${p + 1} von ${pages} · Bilder ${mm(w)} × ${mm(h)} mm · in tatsächlicher Grösse (100 %) drucken`, 14 * k, y * k);
+    x.fillText(`Guess Who · Bogen ${pi + 1} von ${pages} · ${g.kind === 'draw' ? 'Ziehkarten' : 'Bilder'} ${mm(w)} × ${mm(h)} mm · in tatsächlicher Grösse (100 %) drucken`, 14 * k, y * k);
     const r0 = L.W - 14 - 50;
     x.strokeStyle = '#111'; x.lineWidth = .2 * k; x.beginPath();
     x.moveTo(r0 * k, y * k); x.lineTo((r0 + 50) * k, y * k);
@@ -502,7 +533,7 @@ function render() {
   if (ei >= 0) drawEd();
 }
 function renderInfo() {
-  const n = pool().length, tot = n * S.copies, L = layout(), pages = L.per ? Math.ceil(tot / L.per) : 0;
+  const n = pool().length, gs = groups(), tot = gs.reduce((a, g) => a + g.list.length, 0), L = gs[0].L, pages = gs.reduce((a, g) => a + g.pages, 0), ok2 = gs.every(g => g.L.per);
   $('sum').textContent = `${n} Bilder · ${tot} Abzüge`;
   $('sample').hidden = !!imgs.length;
   $('count').textContent = imgs.length ? `${imgs.length} eigene ${imgs.length === 1 ? 'Bild' : 'Bilder'}.` : 'Noch keine eigenen Bilder. Die Vorschau zeigt ein Beispiel.';
@@ -513,9 +544,11 @@ function renderInfo() {
   else if (n < N) si.textContent = `Für ein ganzes Spiel braucht es ${N} verschiedene Bilder, jedes ${xm}. Es fehlen noch ${N - n}.`;
   else if (n > N) si.textContent = `Ein Set hat ${N} Bilder. Du hast ${n - N} mehr, zum Beispiel zum Auswechseln. Total ${tot} Abzüge.`;
   else si.textContent = `Ein ganzes Spiel braucht jedes Bild ${xm}, also ${N * C2} Abzüge. Jetzt sind es ${tot}.`;
+  if (drawOn()) si.textContent += ` Dazu ${n} Ziehkarten fürs Kartenfach.`;
   si.classList.toggle('ok', ok);
-  $('sheetInfo').textContent = L.per ? `${L.per} Bilder pro Bogen (${L.cols} × ${L.rows}) · ${pages} ${S.fmt === 'foto' ? (pages === 1 ? 'Fotoabzug' : 'Fotoabzüge') : 'Bogen A4'}` : 'Die Bilder sind zu gross für dieses Papier.';
-  ['pdfBtn', 'zipBtn', 'svgBtn'].forEach(id => { $(id).disabled = !L.per; });
+  const unit = c => S.fmt === 'foto' ? (c === 1 ? 'Fotoabzug' : 'Fotoabzüge') : 'Bogen A4';
+  $('sheetInfo').textContent = ok2 ? `${L.per} Bilder pro Bogen (${L.cols} × ${L.rows}) · ${gs[0].pages} ${unit(gs[0].pages)}` + (gs[1] ? `. Ziehkarten: ${gs[1].L.per} pro Bogen · ${gs[1].pages} ${unit(gs[1].pages)}` : '') : 'Die Bilder sind zu gross für dieses Papier.';
+  ['pdfBtn', 'zipBtn', 'svgBtn'].forEach(id => { $(id).disabled = !ok2; });
 }
 function renderTiles() {
   const p = pool(), g = $('tiles'), cw = 300, ch = Math.round(cw * S.h / S.w), own = !!imgs.length;
@@ -528,11 +561,11 @@ function renderTiles() {
   });
 }
 function renderSheets() {
-  const L = layout(), list = items(), box = $('sheets');
-  if (!L.per) { box.innerHTML = '<p class="info">Die Bilder sind zu gross für dieses Papier.</p>'; return; }
-  const pages = Math.ceil(list.length / L.per), k = 3;
-  box.innerHTML = Array.from({ length: pages }, (_, p) => `<figure class="sheet"><canvas width="${Math.round(L.W * k)}" height="${Math.round(L.H * k)}"></canvas><figcaption>${S.fmt === 'foto' ? 'Fotoabzug' : 'Bogen'} ${p + 1} von ${pages}</figcaption></figure>`).join('');
-  box.querySelectorAll('canvas').forEach((c, p) => drawSheet(c.getContext('2d'), k, L, list, p, pages));
+  const box = $('sheets');
+  if (!groups().every(g => g.L.per)) { box.innerHTML = '<p class="info">Die Bilder sind zu gross für dieses Papier.</p>'; return; }
+  const all = allPages(), k = 3, n = all.length;
+  box.innerHTML = all.map((pg, i) => `<figure class="sheet"><canvas width="${Math.round(pg.g.L.W * k)}" height="${Math.round(pg.g.L.H * k)}"></canvas><figcaption>${S.fmt === 'foto' ? 'Fotoabzug' : 'Bogen'} ${i + 1} von ${n}${pg.g.kind === 'draw' ? ' · Ziehkarten' : ''}</figcaption></figure>`).join('');
+  box.querySelectorAll('canvas').forEach((c, i) => drawSheet(c.getContext('2d'), k, all[i], i, n));
 }
 function setView(v) {
   view = v;
@@ -551,7 +584,7 @@ function hints() {
   $('zipBtn').hidden = S.fmt !== 'foto';
   const M = MD(), mh = {
     spooky: 'Bilder 24 × 28 mm, ganz sichtbar. 24 Personen, jedes Bild 3-mal: 2 Bretter und die Ziehkarten.',
-    graywolff: 'Karte 17,5 × 32 mm, wird von oben ins Plättchen geschoben. Sichtbar ist ein Fenster von 15,9 × 28,2 mm, in der Vorschau pink gestrichelt. Gesicht dort platzieren. 20 Personen pro Brett, jedes Bild 2-mal für die 40 Plättchen.',
+    graywolff: 'Karte 17,5 × 32 mm, wird von oben ins Plättchen geschoben. Sichtbar ist ein Fenster von 15,9 × 28,2 mm, in der Vorschau pink gestrichelt. Gesicht dort platzieren. 20 Personen pro Brett, jedes Bild 2-mal für die 40 Plättchen. Dazu Ziehkarten 41 × 23,5 mm fürs Kartenfach (Innenraum 42 × 25,5 mm).',
     custom: 'Eigene Masse. Das ganze Bild ist sichtbar.' };
   $('modelHint').textContent = mh[S.model];
   $('resetSize').hidden = S.model === 'custom';
@@ -564,7 +597,7 @@ function syncUI() {
   $('w').value = S.w; $('h').value = S.h; $('model').value = S.model;
   ['copies', 'order', 'fmt', 'cut', 'gap'].forEach(id => { $(id).value = String(S[id]); });
   $('names').checked = $('edNames').checked = S.names;
-  $('align').checked = S.align;
+  $('align').checked = S.align; $('drawChk').checked = S.draw; $('drawRow').hidden = !MD().draw;
   hints();
 }
 function setS(k, v, toSheet) { S[k] = v; store(); hints(); if (toSheet && view !== 'sheet') setView('sheet'); else queue(); }
@@ -581,6 +614,7 @@ $('cut').addEventListener('change', e => { if (e.target.value === 'laser') { S.a
 $('gap').addEventListener('change', e => setS('gap', +e.target.value, true));
 $('names').addEventListener('change', e => { $('edNames').checked = e.target.checked; setS('names', e.target.checked); });
 $('align').addEventListener('change', e => setS('align', e.target.checked, true));
+$('drawChk').addEventListener('change', e => setS('draw', e.target.checked, true));
 $('tabImg').addEventListener('click', () => setView('img'));
 $('tabSheet').addEventListener('click', () => setView('sheet'));
 $('tabPlay').addEventListener('click', () => { setView('play'); requestAnimationFrame(() => document.querySelector('.bar').scrollIntoView({ block: 'start' })); });
@@ -744,11 +778,13 @@ function loadLib(src, ok) {
 async function renderPages() {
   await Promise.all(pool().map(e => e.el.decode().catch(() => {})));
   try { await document.fonts.load('600 20px "Inter Tight"'); await document.fonts.load('400 20px "Inter Tight"'); } catch (e) {}
-  const L = layout(), list = items(), pages = Math.ceil(list.length / L.per), out = [];
-  const c = document.createElement('canvas'); c.width = Math.round(L.W * PXMM); c.height = Math.round(L.H * PXMM);
-  const x = c.getContext('2d');
-  for (let p = 0; p < pages; p++) { drawSheet(x, PXMM, L, list, p, pages); out.push(c.toDataURL('image/jpeg', .93)); await new Promise(r => setTimeout(r)); }
-  return { L, out };
+  const all = allPages(), out = [], c = document.createElement('canvas'), x = c.getContext('2d');
+  for (let i = 0; i < all.length; i++) {
+    const L = all[i].g.L; c.width = Math.round(L.W * PXMM); c.height = Math.round(L.H * PXMM);
+    drawSheet(x, PXMM, all[i], i, all.length); out.push({ L, d: c.toDataURL('image/jpeg', .93) });
+    await new Promise(r => setTimeout(r));
+  }
+  return out;
 }
 async function busy(btn, label, job) {
   const t = btn.textContent; btn.disabled = true; btn.textContent = label;
@@ -758,24 +794,27 @@ async function busy(btn, label, job) {
 const tag = () => S.fmt === 'a4' ? 'a4' : '10x15';
 $('pdfBtn').addEventListener('click', () => busy($('pdfBtn'), 'PDF wird erstellt …', async () => {
   await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf);
-  const { L, out } = await renderPages(), o = L.W > L.H ? 'landscape' : 'portrait';
-  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: [L.W, L.H], orientation: o });
-  out.forEach((d, p) => { if (p) doc.addPage([L.W, L.H], o); doc.addImage(d, 'JPEG', 0, 0, L.W, L.H, undefined, 'FAST'); });
+  const out = await renderPages(), ori = L => L.W > L.H ? 'landscape' : 'portrait', L0 = out[0].L;
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: [L0.W, L0.H], orientation: ori(L0) });
+  out.forEach(({ L, d }, p) => { if (p) doc.addPage([L.W, L.H], ori(L)); doc.addImage(d, 'JPEG', 0, 0, L.W, L.H, undefined, 'FAST'); });
   await saveFile(`guess-who-${tag()}.pdf`, doc.output('blob'));
 }));
 $('zipBtn').addEventListener('click', () => busy($('zipBtn'), 'Bilder werden erstellt …', async () => {
   await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', () => window.JSZip);
-  const { out } = await renderPages(), z = new window.JSZip();
-  out.forEach((d, p) => z.file(`guess-who-10x15-${String(p + 1).padStart(2, '0')}.jpg`, d.split(',')[1], { base64: true }));
+  const out = await renderPages(), z = new window.JSZip();
+  out.forEach(({ d }, p) => z.file(`guess-who-10x15-${String(p + 1).padStart(2, '0')}.jpg`, d.split(',')[1], { base64: true }));
   await saveFile('guess-who-fotoabzuege-10x15.zip', await z.generateAsync({ type: 'blob' }));
 }));
-$('svgBtn').addEventListener('click', () => {
-  const L = layout(), { w, h } = S, n = Math.min(L.per, items().length), f = v => +v.toFixed(3), W = L.W, H = L.H;
+$('svgBtn').addEventListener('click', async () => {
+  for (const g of groups()) await saveSVG(g);
+});
+async function saveSVG(g) {
+  const { L, w, h } = g, n = Math.min(L.per, g.list.length), f = v => +v.toFixed(3), W = L.W, H = L.H, what = g.kind === 'draw' ? 'Ziehkarten' : 'Bilder';
   const rects = Array.from({ length: n }, (_, q) => { const P = L.pos(q); return `    <rect x="${f(P.x)}" y="${f(P.y)}" width="${f(w)}" height="${f(h)}"/>`; }).join('\n');
   const mk = marksOf(W, H);
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">
-  <title>Guess Who Schnittvorlage, Bilder ${mm(w)} x ${mm(h)} mm, ${n} pro Bogen</title>
+  <title>Guess Who Schnittvorlage, ${what} ${mm(w)} x ${mm(h)} mm, ${n} pro Bogen</title>
   <g id="ausrichten" fill="none" stroke="#0000ff" stroke-width="0.2">
     <rect x="0" y="0" width="${W}" height="${H}"/>
 ${mk.map(([a, b, c, d]) => `    <line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`).join('\n')}
@@ -785,8 +824,8 @@ ${rects}
   </g>
 </svg>
 `;
-  saveFile(`guess-who-schnittvorlage-${tag()}.svg`, new Blob([svg], { type: 'image/svg+xml' }));
-});
+  await saveFile(`guess-who-schnittvorlage-${g.kind === 'draw' ? 'ziehkarten-' : ''}${tag()}.svg`, new Blob([svg], { type: 'image/svg+xml' }));
+}
 
 // Am Bildschirm spielen: gespielt wird mit den ersten 24 Bildern
 let G = null, povFns = [];
