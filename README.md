@@ -1,4 +1,4 @@
-# Wer isch's?
+# Guess Who
 
 Bildvorlagen für [Guess Who Customizable Travel Edition](https://www.printables.com/model/1726560-guess-who-customizable-travel-edition)
 
